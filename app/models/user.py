@@ -18,6 +18,11 @@ class AuthTypeEnum(str, Enum):
     GOOGLE = "GOOGLE"
 
 
+class RoleEnum(str, Enum):
+    MANAGER = "manager"
+    CUSTOMER = "customer"
+
+
 class UserBase(BaseSQLModel):
     email: EmailStr = Field(index=True, sa_type=AutoString, max_length=255)
     first_name: str = Field(max_length=50)
@@ -29,7 +34,7 @@ class User(UserBase, table=True):
 
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
-    is_manager: bool = False
+    role: RoleEnum = RoleEnum.CUSTOMER
     hashed_password: str | None = None
     auth_type: AuthTypeEnum = AuthTypeEnum.JWT
 
@@ -52,9 +57,6 @@ class User(UserBase, table=True):
         ),
     )
 
-    def role(self) -> str:
-        return "manager" if self.is_manager else "customer"
-
 
 class UserRegister(UserBase):
     password: str
@@ -68,8 +70,8 @@ class UserLogin(BaseSQLModel):
 class UserRead(UserBase):
     id: UUID
 
+    role: RoleEnum
     auth_type: AuthTypeEnum
-    is_manager: bool
 
     created_at: datetime
     updated_at: datetime

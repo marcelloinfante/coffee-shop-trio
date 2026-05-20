@@ -8,6 +8,7 @@ sys.path.append(os.path.dirname(SCRIPT_DIR))
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.db import engine
+from app.models.user import RoleEnum
 
 from tests.factories.user import UserFactory
 from tests.factories.product import ProductFactory
@@ -18,7 +19,7 @@ async def seed():
     async with AsyncSession(engine) as session:
         # Create user
         await UserFactory(
-            email="test@test.com", password="test123", is_manager=True
+            email="test@test.com", password="test123", role=RoleEnum.MANAGER
         ).create(session=session)
 
         # Create Latte and its variations

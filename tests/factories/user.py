@@ -3,7 +3,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from faker import Faker
 
-from app.models.user import User
+from app.models.user import User, RoleEnum
 
 from app.utils.encrypt_password import encrypt_password
 
@@ -13,7 +13,7 @@ fake = Faker()
 
 
 class UserFactory(BaseFactory):
-    is_manager: bool | None = False
+    role: RoleEnum | None = RoleEnum.CUSTOMER
 
     email: EmailStr | None = Field(default_factory=fake.unique.email)
     password: str | None = Field(default_factory=fake.password)

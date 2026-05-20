@@ -10,8 +10,8 @@ class UserAdmin(ModelView, model=User):
 
     column_list = [
         User.id,
+        User.role,
         User.email,
-        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -20,8 +20,8 @@ class UserAdmin(ModelView, model=User):
 
     column_sortable_list = [
         User.id,
+        User.role,
         User.email,
-        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -30,8 +30,8 @@ class UserAdmin(ModelView, model=User):
 
     column_searchable_list = [
         User.id,
+        User.role,
         User.email,
-        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -40,8 +40,8 @@ class UserAdmin(ModelView, model=User):
 
     column_details_list = [
         User.id,
+        User.role,
         User.email,
-        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -49,8 +49,8 @@ class UserAdmin(ModelView, model=User):
     ]
 
     form_columns = [
-        User.is_manager,
         User.id,
+        User.role,
         User.email,
         User.hashed_password,
         User.first_name,
@@ -58,15 +58,15 @@ class UserAdmin(ModelView, model=User):
     ]
 
     form_create_rules = [
+        "role",
         "email",
-        "is_manager",
         "first_name",
         "last_name",
         "hashed_password",
     ]
 
     form_edit_rules = [
-        "is_manager",
+        "role",
         "first_name",
         "last_name",
     ]

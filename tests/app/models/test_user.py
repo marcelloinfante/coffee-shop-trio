@@ -6,7 +6,7 @@ import pytest
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
 
-from app.models.user import User
+from app.models.user import User, RoleEnum
 
 from tests.factories.user import UserFactory
 
@@ -18,10 +18,10 @@ async def test_create_user(session: AsyncSession):
 
     assert isinstance(user, User)
     assert isinstance(user.id, UUID)
+    assert isinstance(user.role, RoleEnum)
     assert isinstance(user.email, str)
     assert isinstance(user.first_name, str)
     assert isinstance(user.last_name, str)
-    assert isinstance(user.is_manager, bool)
     assert isinstance(user.hashed_password, str)
     assert isinstance(user.created_at, datetime)
     assert isinstance(user.updated_at, datetime)
@@ -29,7 +29,7 @@ async def test_create_user(session: AsyncSession):
     assert user.email == user_factory.email
     assert user.first_name == user_factory.first_name
     assert user.last_name == user_factory.last_name
-    assert user.is_manager == user_factory.is_manager
+    assert user.role == user_factory.role
 
 
 @pytest.mark.asyncio
@@ -64,7 +64,7 @@ async def test_update_user(session: AsyncSession):
     user.email = "example@example.com"
     user.first_name = "First"
     user.last_name = "Last"
-    user.is_manager = True
+    user.role = RoleEnum.MANAGER
 
     session.add(user)
     await session.commit()
@@ -73,5 +73,5 @@ async def test_update_user(session: AsyncSession):
     assert user.email == "example@example.com"
     assert user.first_name == "First"
     assert user.last_name == "Last"
-    assert user.is_manager == True
+    assert user.role == RoleEnum.MANAGER
     assert user.created_at < user.updated_at
