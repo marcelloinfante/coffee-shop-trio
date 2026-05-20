@@ -6,14 +6,12 @@ from app.utils.encrypt_password import encrypt_password
 
 
 class UserAdmin(ModelView, model=User):
-    name = "Usuário"
-    name_plural = "Usuários"
     icon = "fa-solid fa-user"
 
     column_list = [
         User.id,
         User.email,
-        User.is_admin,
+        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -23,7 +21,7 @@ class UserAdmin(ModelView, model=User):
     column_sortable_list = [
         User.id,
         User.email,
-        User.is_admin,
+        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -33,7 +31,7 @@ class UserAdmin(ModelView, model=User):
     column_searchable_list = [
         User.id,
         User.email,
-        User.is_admin,
+        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -43,7 +41,7 @@ class UserAdmin(ModelView, model=User):
     column_details_list = [
         User.id,
         User.email,
-        User.is_admin,
+        User.is_manager,
         User.first_name,
         User.last_name,
         User.created_at,
@@ -51,7 +49,7 @@ class UserAdmin(ModelView, model=User):
     ]
 
     form_columns = [
-        User.is_admin,
+        User.is_manager,
         User.id,
         User.email,
         User.hashed_password,
@@ -61,14 +59,14 @@ class UserAdmin(ModelView, model=User):
 
     form_create_rules = [
         "email",
-        "is_admin",
+        "is_manager",
         "first_name",
         "last_name",
         "hashed_password",
     ]
 
     form_edit_rules = [
-        "is_admin",
+        "is_manager",
         "first_name",
         "last_name",
     ]

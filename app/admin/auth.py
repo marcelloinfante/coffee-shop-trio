@@ -22,7 +22,7 @@ class AdminAuth(AuthenticationBackend):
         user = UserLogin(email=form["username"], password=form["password"])
         response = await Login.call(user, session)
 
-        if not response.user.is_admin:
+        if not response.user.is_manager:
             return False
 
         request.session.update({"access_token": response.access_token})
@@ -54,7 +54,7 @@ class AdminAuth(AuthenticationBackend):
         if user is None:
             return False
 
-        if not user.is_admin:
+        if not user.is_manager:
             return False
 
         return True
