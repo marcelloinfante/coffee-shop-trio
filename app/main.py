@@ -40,7 +40,7 @@ app.add_middleware(
 
 @app.get("/healthcheck", status_code=200)
 async def healthcheck():
-    pass
+    return {"status": "ok"}
 
 
 app.mount("/api/v1", v1)
