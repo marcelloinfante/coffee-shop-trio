@@ -52,6 +52,9 @@ class User(UserBase, table=True):
         ),
     )
 
+    def role(self) -> str:
+        return "manager" if self.is_manager else "customer"
+
 
 class UserRegister(UserBase):
     password: str
