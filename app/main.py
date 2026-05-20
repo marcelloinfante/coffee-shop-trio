@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import httpx
+from contextlib import asynccontextmanager
+
 from sqladmin import Admin
 
 from app.api.v1 import app as v1
