@@ -4,7 +4,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from faker import Faker
 
-from app.models.order import Order, StatusEnum
+from app.models.order import Order
+from app.models.status import StatusEnum
 
 from tests.factories.base import BaseFactory
 

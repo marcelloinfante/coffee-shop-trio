@@ -1,4 +1,3 @@
-from enum import Enum
 from uuid import UUID, uuid4
 from typing import Optional
 from datetime import datetime
@@ -7,13 +6,7 @@ from sqlmodel import Column, Field, Relationship
 from sqlalchemy import DateTime, func
 
 from app.models.base import BaseSQLModel
-
-
-class StatusEnum(str, Enum):
-    WAITING = "WAITING"
-    PREPARATION = "PREPARATION"
-    READY = "READY"
-    DELIVERED = "DELIVERED"
+from app.models.status import StatusEnum
 
 
 class OrderBase(BaseSQLModel):
