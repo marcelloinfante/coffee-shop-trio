@@ -53,6 +53,11 @@ class UpdateOrderStatus:
                 json={"status": order.status.value},
             )
             response.raise_for_status()
+
+            print(f"Notification Response:")
+            print(f"  Status Code: {response.status_code}")
+            print(f"  Headers: {dict(response.headers)}")
+            print(f"  Body: {response.text}")
         except Exception:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
