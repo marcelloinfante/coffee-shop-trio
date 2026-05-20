@@ -13,7 +13,7 @@ fake = Faker()
 
 
 class UserFactory(BaseFactory):
-    is_admin: bool | None = False
+    is_manager: bool | None = False
 
     email: EmailStr | None = Field(default_factory=fake.unique.email)
     password: str | None = Field(default_factory=fake.password)
@@ -26,7 +26,7 @@ class UserFactory(BaseFactory):
         user = self.model_dump(exclude={"password"})
         user.update({"hashed_password": hashed_password})
 
-        return User(**user)
+        return User.model_validate(user)
 
     async def create(self, session: AsyncSession) -> User:
         user = self.new()
