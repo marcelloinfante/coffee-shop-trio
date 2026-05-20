@@ -22,6 +22,6 @@ class Register:
         await session.commit()
         await session.refresh(user)
 
-        access_token = create_access_token(user.id)
+        access_token = create_access_token(user)
 
         return UserSession(user=user, access_token=access_token)

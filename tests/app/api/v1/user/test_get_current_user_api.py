@@ -15,7 +15,7 @@ from app.utils.create_access_token import create_access_token
 async def test_get_current_user(client: AsyncClient, session: AsyncSession):
     user = await UserFactory().create(session)
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     response = await client.get(
         "/user", headers={"Authorization": f"Bearer {access_token}"}

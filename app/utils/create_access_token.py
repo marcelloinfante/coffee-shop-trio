@@ -1,18 +1,18 @@
 import datetime
 from jose import jwt
-from uuid import UUID
 
 from app.config import settings
+from app.models.user import User
 
 
 def create_access_token(
-    id: UUID, expire_minutes: int = settings.access_token_expire_minutes
+    user: User, expire_minutes: int = settings.access_token_expire_minutes
 ) -> str:
     expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(
         minutes=expire_minutes
     )
 
-    to_encode = {"sub": str(id), "exp": expire}
+    to_encode = {"sub": str(user.id), "exp": expire, "role": user.role()}
     access_token = jwt.encode(
         to_encode, settings.secret_key, algorithm=settings.hash_algorithm
     )

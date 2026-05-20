@@ -20,7 +20,7 @@ from app.config import settings
 async def test_get_current_user(session: AsyncSession):
     created_user = await UserFactory().create(session)
 
-    token = create_access_token(created_user.id)
+    token = create_access_token(created_user)
 
     user = await get_current_user(session, token)
 
@@ -53,7 +53,7 @@ async def test_get_current_user_with_invalid_token(session: AsyncSession):
 async def test_get_current_user_with_invalid_user(session: AsyncSession):
     created_user = await UserFactory().create(session)
 
-    token = create_access_token(created_user.id)
+    token = create_access_token(created_user)
 
     await session.delete(created_user)
     await session.commit()

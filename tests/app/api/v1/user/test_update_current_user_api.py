@@ -13,7 +13,7 @@ from app.utils.create_access_token import create_access_token
 async def test_update_current_user(client: AsyncClient, session: AsyncSession):
     user = await UserFactory().create(session)
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     response = await client.put(
         "/user",
@@ -33,7 +33,7 @@ async def test_update_current_user(client: AsyncClient, session: AsyncSession):
 async def test_update_current_user_email(client: AsyncClient, session: AsyncSession):
     user = await UserFactory().create(session)
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     response = await client.put(
         "/user",
@@ -59,7 +59,7 @@ async def test_update_current_user_without_payload(
 ):
     user = await UserFactory().create(session)
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     response = await client.put(
         "/user",
@@ -73,7 +73,7 @@ async def test_update_current_user_without_payload(
 async def test_update_current_empty_payload(client: AsyncClient, session: AsyncSession):
     user = await UserFactory().create(session)
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     response = await client.put(
         "/user",

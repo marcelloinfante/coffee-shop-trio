@@ -13,7 +13,7 @@ from app.utils.create_access_token import create_access_token
 async def test_delete_current_user(client: AsyncClient, session: AsyncSession):
     created_user = await UserFactory().create(session)
 
-    access_token = create_access_token(created_user.id)
+    access_token = create_access_token(created_user)
 
     response = await client.delete(
         "/user", headers={"Authorization": f"Bearer {access_token}"}

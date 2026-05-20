@@ -28,7 +28,7 @@ class CreateToken:
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-        access_token = create_access_token(user.id)
+        access_token = create_access_token(user)
 
         return UserToken(access_token=access_token)
 
