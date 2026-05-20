@@ -10,6 +10,11 @@ from app.config import settings
 
 from app.admin.auth import AdminAuth
 from app.admin.user import UserAdmin
+from app.admin.order import OrderAdmin
+from app.admin.product import ProductAdmin
+from app.admin.variation import VariationAdmin
+from app.admin.order_item import OrderItemAdmin
+from app.admin.product_variation_link import ProductVariationLinkAdmin
 
 app = FastAPI()
 
@@ -35,3 +40,8 @@ authentication_backend = AdminAuth(secret_key=settings.admin_secret_key)
 admin = Admin(app, engine, authentication_backend=authentication_backend)
 
 admin.add_view(UserAdmin)
+admin.add_view(OrderAdmin)
+admin.add_view(ProductAdmin)
+admin.add_view(VariationAdmin)
+admin.add_view(OrderItemAdmin)
+admin.add_view(ProductVariationLinkAdmin)
