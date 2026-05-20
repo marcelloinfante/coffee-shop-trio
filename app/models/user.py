@@ -2,7 +2,7 @@ from enum import Enum
 from datetime import datetime
 
 from uuid import UUID, uuid4
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr
 from sqlmodel import AutoString, Column, Field, Relationship
@@ -28,10 +28,12 @@ class User(UserBase, table=True):
     __table_args__ = (UniqueConstraint("email"),)
 
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
-    is_admin: bool = False
-    hashed_password: str | None = None
 
+    is_manager: bool = False
+    hashed_password: str | None = None
     auth_type: AuthTypeEnum = AuthTypeEnum.JWT
+
+    orders: list["Order"] = Relationship(back_populates="user")
 
     created_at: datetime | None = Field(
         default=None,
@@ -45,7 +47,7 @@ class User(UserBase, table=True):
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
-            onupdate=datetime.now,
+            onupdate=func.now(),
             nullable=True,
         ),
     )
@@ -64,7 +66,7 @@ class UserRead(UserBase):
     id: UUID
 
     auth_type: AuthTypeEnum
-    is_admin: bool
+    is_manager: bool
 
     created_at: datetime
     updated_at: datetime
@@ -98,9 +100,11 @@ class GoogleAuth(BaseModel):
     family_name: str
 
 
-UserBase.model_rebuild()
+from app.models.order import Order
+
 User.model_rebuild()
-UserRegister.model_rebuild()
+UserBase.model_rebuild()
 UserRead.model_rebuild()
-UserSession.model_rebuild()
 UserUpdate.model_rebuild()
+UserSession.model_rebuild()
+UserRegister.model_rebuild()
