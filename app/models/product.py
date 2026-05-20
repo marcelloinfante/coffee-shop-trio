@@ -5,6 +5,7 @@ from sqlmodel import Column, Field, Relationship
 from sqlalchemy import DateTime, func
 
 from app.models.base import BaseSQLModel
+from app.models.product_variation_link import ProductVariationLink
 
 
 class ProductBase(BaseSQLModel):
@@ -46,7 +47,6 @@ class ProductRead(ProductBase):
 
 from app.models.variation import Variation
 from app.models.order_item import OrderItem
-from app.models.product_variation_link import ProductVariationLink
 
 Product.model_rebuild()
 ProductBase.model_rebuild()
