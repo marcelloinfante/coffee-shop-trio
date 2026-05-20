@@ -44,7 +44,7 @@ class OrderItem(OrderItemBase, table=True):
 
 class OrderItemIn(BaseSQLModel):
     product_id: UUID
-    variation_id: UUID | None = None
+    variation_id: UUID
 
 
 class OrderItemRead(OrderItemBase):

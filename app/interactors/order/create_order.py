@@ -1,0 +1,108 @@
+import httpx
+
+from fastapi import HTTPException, status
+
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from app.models.user import User
+from app.models.order import Order, OrderIn
+from app.models.product import Product
+from app.models.variation import Variation
+from app.models.order_item import OrderItem
+
+from app.decorators.handle_http_exception import handle_http_exception
+
+
+class CreateOrder:
+    @classmethod
+    @handle_http_exception
+    async def call(
+        cls,
+        order_in: OrderIn,
+        session: AsyncSession,
+        current_user: User,
+        httpx_client: httpx.AsyncClient,
+    ) -> Order:
+        total_price = 0.0
+        order_items_data = []
+
+        for item_in in order_in.items:
+            product_stmt = select(Product).where(Product.id == item_in.product_id)
+            product_result = await session.exec(product_stmt)
+            product = product_result.first()
+
+            if not product:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Product with id {item_in.product_id} not found",
+                )
+
+            variation_stmt = select(Variation).where(
+                Variation.id == item_in.variation_id
+            )
+            variation_result = await session.exec(variation_stmt)
+            variation = variation_result.first()
+
+            if not variation:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Variation with id {item_in.variation_id} not found",
+                )
+
+            item_price = product.base_price + variation.price_change
+            total_price += item_price
+
+            order_items_data.append(
+                {
+                    "price": item_price,
+                    "product_id": product.id,
+                    "variation_id": variation.id,
+                }
+            )
+
+        payment_url = "https://challenge.trio.dev/api/v1/payment"
+        payment_payload = {"value": total_price}
+
+        try:
+            payment_response = await httpx_client.post(
+                payment_url, json=payment_payload
+            )
+
+            print("=" * 60)
+            print("PAYMENT SERVICE RESPONSE")
+            print("=" * 60)
+            print(f"Status Code: {payment_response.status_code}")
+            print(f"Response Body: {payment_response.text}")
+            print("=" * 60)
+
+            if payment_response.status_code != 200:
+                raise HTTPException(
+                    status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                    detail=f"Payment failed: {payment_response.text}",
+                )
+
+        except httpx.RequestError as e:
+            print(f"Payment service error: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Payment service unavailable: {str(e)}",
+            )
+
+        order = Order(
+            user_id=current_user.id,
+            total_price=total_price,
+        )
+
+        session.add(order)
+
+        for item_data in order_items_data:
+            order_item = OrderItem.model_validate(item_data)
+            order_item.order_id = order.id
+
+            session.add(order_item)
+
+        await session.commit()
+        await session.refresh(order)
+
+        return order
