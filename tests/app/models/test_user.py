@@ -21,7 +21,7 @@ async def test_create_user(session: AsyncSession):
     assert isinstance(user.email, str)
     assert isinstance(user.first_name, str)
     assert isinstance(user.last_name, str)
-    assert isinstance(user.is_admin, bool)
+    assert isinstance(user.is_manager, bool)
     assert isinstance(user.hashed_password, str)
     assert isinstance(user.created_at, datetime)
     assert isinstance(user.updated_at, datetime)
@@ -29,7 +29,7 @@ async def test_create_user(session: AsyncSession):
     assert user.email == user_factory.email
     assert user.first_name == user_factory.first_name
     assert user.last_name == user_factory.last_name
-    assert user.is_admin == user_factory.is_admin
+    assert user.is_manager == user_factory.is_manager
 
 
 @pytest.mark.asyncio
@@ -64,7 +64,7 @@ async def test_update_user(session: AsyncSession):
     user.email = "example@example.com"
     user.first_name = "First"
     user.last_name = "Last"
-    user.is_admin = True
+    user.is_manager = True
 
     session.add(user)
     await session.commit()
@@ -73,5 +73,5 @@ async def test_update_user(session: AsyncSession):
     assert user.email == "example@example.com"
     assert user.first_name == "First"
     assert user.last_name == "Last"
-    assert user.is_admin == True
+    assert user.is_manager == True
     assert user.created_at < user.updated_at
