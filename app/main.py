@@ -16,7 +16,15 @@ from app.admin.variation import VariationAdmin
 from app.admin.order_item import OrderItemAdmin
 from app.admin.product_variation_link import ProductVariationLinkAdmin
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.httpx_client = httpx.AsyncClient()
+    yield
+    await app.httpx_client.aclose()
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
