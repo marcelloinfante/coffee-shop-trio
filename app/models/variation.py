@@ -19,9 +19,12 @@ class Variation(VariationBase, table=True):
     products: list["Product"] = Relationship(
         back_populates="variations",
         link_model=ProductVariationLink,
+        sa_relationship_kwargs={"lazy": "selectin"},
     )
 
-    order_items: list["OrderItem"] = Relationship(back_populates="variation")
+    order_items: list["OrderItem"] = Relationship(
+        back_populates="variation", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     created_at: datetime | None = Field(
         default=None,

@@ -16,13 +16,19 @@ class OrderItem(OrderItemBase, table=True):
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     order_id: UUID | None = Field(default=None, foreign_key="order.id")
-    order: Optional["Order"] = Relationship(back_populates="items")
+    order: Optional["Order"] = Relationship(
+        back_populates="items", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     product_id: UUID | None = Field(default=None, foreign_key="product.id")
-    product: Optional["Product"] = Relationship(back_populates="order_items")
+    product: Optional["Product"] = Relationship(
+        back_populates="order_items", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     variation_id: UUID | None = Field(default=None, foreign_key="variation.id")
-    variation: Optional["Variation"] = Relationship(back_populates="order_items")
+    variation: Optional["Variation"] = Relationship(
+        back_populates="order_items", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     created_at: datetime | None = Field(
         default=None,

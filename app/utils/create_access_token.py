@@ -12,7 +12,7 @@ def create_access_token(
         minutes=expire_minutes
     )
 
-    to_encode = {"sub": str(user.id), "exp": expire, "role": user.role()}
+    to_encode = {"sub": str(user.id), "exp": expire, "role": user.role}
     access_token = jwt.encode(
         to_encode, settings.secret_key, algorithm=settings.hash_algorithm
     )

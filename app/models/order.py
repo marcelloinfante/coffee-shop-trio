@@ -18,9 +18,13 @@ class Order(OrderBase, table=True):
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     user_id: UUID | None = Field(default=None, foreign_key="user.id")
-    user: Optional["User"] = Relationship(back_populates="orders")
+    user: Optional["User"] = Relationship(
+        back_populates="orders", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
-    items: list["OrderItem"] = Relationship(back_populates="order")
+    items: list["OrderItem"] = Relationship(
+        back_populates="order", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     created_at: datetime | None = Field(
         default=None,

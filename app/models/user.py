@@ -38,7 +38,9 @@ class User(UserBase, table=True):
     hashed_password: str | None = None
     auth_type: AuthTypeEnum = AuthTypeEnum.JWT
 
-    orders: list["Order"] = Relationship(back_populates="user")
+    orders: list["Order"] = Relationship(
+        back_populates="user", sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     created_at: datetime | None = Field(
         default=None,
