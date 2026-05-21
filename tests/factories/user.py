@@ -21,12 +21,12 @@ class UserFactory(BaseFactory):
     first_name: str | None = Field(default_factory=fake.unique.first_name)
 
     def new(self) -> User:
-        hashed_password = encrypt_password(self.password)
+        hashed_password = encrypt_password(self.password) if self.password else None
 
-        user = self.model_dump(exclude={"password"})
-        user.update({"hashed_password": hashed_password})
+        user_data = self.model_dump(exclude={"password"})
+        user_data.update({"hashed_password": hashed_password})
 
-        return User.model_validate(user)
+        return User.model_validate(user_data)
 
     async def create(self, session: AsyncSession) -> User:
         user = self.new()

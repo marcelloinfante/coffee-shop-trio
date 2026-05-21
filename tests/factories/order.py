@@ -23,7 +23,7 @@ class OrderFactory(BaseFactory):
 
     def new(self) -> Order:
         order_data = self.model_dump()
-        return Order.model_validate(order_data)
+        return Order(**order_data)
 
     async def create(self, session: AsyncSession) -> Order:
         order = self.new()
