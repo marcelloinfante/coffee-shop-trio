@@ -1,10 +1,12 @@
 import pytest
 from uuid import UUID
 from datetime import datetime
+import asyncio
 
 import pytest
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
+from pydantic import ValidationError
 
 from app.models.user import User, RoleEnum
 
@@ -36,7 +38,7 @@ async def test_create_user(session: AsyncSession):
 async def test_create_user_without_email(session: AsyncSession):
     user_factory = UserFactory(email=None)
 
-    with pytest.raises(IntegrityError) as e:
+    with pytest.raises(ValidationError) as e:
         await user_factory.create(session)
 
 
@@ -44,7 +46,7 @@ async def test_create_user_without_email(session: AsyncSession):
 async def test_create_user_without_first_name(session: AsyncSession):
     user_factory = UserFactory(first_name=None)
 
-    with pytest.raises(IntegrityError) as e:
+    with pytest.raises(ValidationError) as e:
         await user_factory.create(session)
 
 
@@ -52,7 +54,7 @@ async def test_create_user_without_first_name(session: AsyncSession):
 async def test_create_user_without_last_name(session: AsyncSession):
     user_factory = UserFactory(last_name=None)
 
-    with pytest.raises(IntegrityError) as e:
+    with pytest.raises(ValidationError) as e:
         await user_factory.create(session)
 
 
@@ -60,6 +62,9 @@ async def test_create_user_without_last_name(session: AsyncSession):
 async def test_update_user(session: AsyncSession):
     user_factory = UserFactory()
     user = await user_factory.create(session)
+
+    # Add a small delay to ensure updated_at will be different from created_at
+    await asyncio.sleep(0.01)
 
     user.email = "example@example.com"
     user.first_name = "First"
