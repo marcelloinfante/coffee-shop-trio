@@ -34,18 +34,79 @@ async def test_update_current_user(session: AsyncSession):
 
 
 @pytest.mark.asyncio
-async def test_update_current_user_without_user(session: AsyncSession):
-    user_factory = UserFactory()
-    user = await user_factory.create(session)
+async def test_update_current_user_only_first_name(session: AsyncSession):
+    user = await UserFactory().create(session)
+    original_last_name = user.last_name
 
-    with pytest.raises(Exception) as e:
+    user_update = UserUpdate(first_name="OnlyFirstUpdated")
+
+    result = await UpdateCurrentUser.call(
+        user=user_update, session=session, current_user=user
+    )
+
+    assert result.first_name == "OnlyFirstUpdated"
+    assert result.last_name == original_last_name
+    assert result.id == user.id
+
+
+@pytest.mark.asyncio
+async def test_update_current_user_only_last_name(session: AsyncSession):
+    user = await UserFactory().create(session)
+    original_first_name = user.first_name
+
+    user_update = UserUpdate(last_name="OnlyLastUpdated")
+
+    result = await UpdateCurrentUser.call(
+        user=user_update, session=session, current_user=user
+    )
+
+    assert result.last_name == "OnlyLastUpdated"
+    assert result.first_name == original_first_name
+    assert result.id == user.id
+
+
+@pytest.mark.asyncio
+async def test_update_current_user_empty_payload(session: AsyncSession):
+    user = await UserFactory().create(session)
+    original_first_name = user.first_name
+    original_last_name = user.last_name
+
+    user_update = UserUpdate()
+
+    result = await UpdateCurrentUser.call(
+        user=user_update, session=session, current_user=user
+    )
+
+    assert result.first_name == original_first_name
+    assert result.last_name == original_last_name
+
+
+@pytest.mark.asyncio
+async def test_update_current_user_does_not_change_email(session: AsyncSession):
+    user = await UserFactory().create(session)
+    original_email = user.email
+
+    user_update = UserUpdate(first_name="NewFirst")
+
+    result = await UpdateCurrentUser.call(
+        user=user_update, session=session, current_user=user
+    )
+
+    assert result.email == original_email
+
+
+@pytest.mark.asyncio
+async def test_update_current_user_without_user_payload(session: AsyncSession):
+    user = await UserFactory().create(session)
+
+    with pytest.raises(Exception):
         await UpdateCurrentUser.call(user=None, session=session, current_user=user)
 
 
 @pytest.mark.asyncio
-async def test_update_current_user_without_user(session: AsyncSession):
+async def test_update_current_user_without_current_user(session: AsyncSession):
     user_factory = UserFactory()
-    with pytest.raises(Exception) as e:
+    with pytest.raises(Exception):
         await UpdateCurrentUser.call(
             user=user_factory, session=session, current_user=None
         )
