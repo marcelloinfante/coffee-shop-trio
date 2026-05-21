@@ -19,6 +19,13 @@ from tests.factories.user import UserFactory
 from tests.factories.variation import VariationFactory
 
 
+async def link_product_variation(session: AsyncSession, product, variation) -> None:
+    product.variations.append(variation)
+    session.add(product)
+    await session.commit()
+    await session.refresh(product)
+
+
 @pytest.fixture
 def mock_httpx_client():
     httpx_client = AsyncMock()
@@ -36,6 +43,7 @@ async def test_create_order_api(
     user = await UserFactory().create(session)
     product = await ProductFactory(base_price=6.0).create(session)
     variation = await VariationFactory(price_change=1.5).create(session)
+    await link_product_variation(session, product, variation)
     access_token = create_access_token(user)
 
     mock_httpx_client.post.return_value = Mock(status_code=200, text="ok")
@@ -61,6 +69,37 @@ async def test_create_order_api(
     mock_httpx_client.post.assert_awaited_once_with(
         "https://challenge.trio.dev/api/v1/payment", json={"value": 7.5}
     )
+
+
+@pytest.mark.asyncio
+async def test_create_order_api_when_variation_not_available_for_product(
+    client: AsyncClient, session: AsyncSession, mock_httpx_client: AsyncMock
+):
+    user = await UserFactory().create(session)
+    product = await ProductFactory().create(session)
+    variation = await VariationFactory().create(session)
+    access_token = create_access_token(user)
+
+    response = await client.post(
+        "/orders",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={
+            "items": [
+                {
+                    "productId": str(product.id),
+                    "variationId": str(variation.id),
+                }
+            ]
+        },
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": (
+            f"Variation with id {variation.id} is not available for product with id {product.id}"
+        )
+    }
+    mock_httpx_client.post.assert_not_awaited()
 
 
 @pytest.mark.asyncio

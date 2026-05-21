@@ -61,10 +61,7 @@ async def test_update_order_status_with_invalid_transition(session: AsyncSession
         )
 
     assert exc_info.value.status_code == 400
-    assert (
-        exc_info.value.detail
-        == "Invalid status transition from StatusEnum.WAITING to StatusEnum.READY"
-    )
+    assert exc_info.value.detail == "Invalid status transition from Waiting to Ready"
     httpx_client.post.assert_not_awaited()
 
 

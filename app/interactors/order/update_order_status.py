@@ -19,11 +19,11 @@ logger = get_logger(__name__)
 
 class UpdateOrderStatus:
     """Interactor for updating an order's status.
-    
+
     This interactor handles order status updates with validation of status transitions
     and sends notifications to external services when the status changes.
     """
-    
+
     @classmethod
     @handle_http_exception
     async def call(
@@ -35,17 +35,17 @@ class UpdateOrderStatus:
         httpx_client: httpx.AsyncClient,
     ) -> Order:
         """Update an order's status with validation and notification.
-        
+
         Args:
             order_id (UUID): The unique identifier of the order to update.
             order_update (OrderUpdate): The update data containing the new status.
             session (AsyncSession): The database session for performing operations.
             current_user (User): The authenticated user updating the order.
             httpx_client (httpx.AsyncClient): HTTP client for sending notifications.
-            
+
         Returns:
             Order: The updated order object.
-            
+
         Raises:
             HTTPException: If order not found (404), invalid status transition (400),
                          or notification service unavailable (503).
@@ -78,7 +78,7 @@ class UpdateOrderStatus:
             )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid status transition from {order.status} to {order_update.status}",
+                detail=f"Invalid status transition from {order.status.value} to {order_update.status.value}",
             )
 
         logger.info(

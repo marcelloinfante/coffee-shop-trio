@@ -17,11 +17,19 @@ from tests.factories.user import UserFactory
 from tests.factories.variation import VariationFactory
 
 
+async def link_product_variation(session: AsyncSession, product, variation) -> None:
+    product.variations.append(variation)
+    session.add(product)
+    await session.commit()
+    await session.refresh(product)
+
+
 @pytest.mark.asyncio
 async def test_create_order(session: AsyncSession):
     user = await UserFactory().create(session)
     product = await ProductFactory(base_price=7.5).create(session)
     variation = await VariationFactory(price_change=1.25).create(session)
+    await link_product_variation(session, product, variation)
     httpx_client = AsyncMock()
     httpx_client.post.return_value = Mock(status_code=200, text="ok")
 
@@ -76,10 +84,39 @@ async def test_create_order_without_product(session: AsyncSession):
 
 
 @pytest.mark.asyncio
+async def test_create_order_with_variation_not_available_for_product(
+    session: AsyncSession,
+):
+    user = await UserFactory().create(session)
+    product = await ProductFactory().create(session)
+    variation = await VariationFactory().create(session)
+    httpx_client = AsyncMock()
+
+    with pytest.raises(HTTPException) as exc_info:
+        await CreateOrder.call(
+            OrderIn(
+                items=[
+                    OrderItemIn(product_id=product.id, variation_id=variation.id),
+                ]
+            ),
+            session,
+            user,
+            httpx_client,
+        )
+
+    assert exc_info.value.status_code == 404
+    assert exc_info.value.detail == (
+        f"Variation with id {variation.id} is not available for product with id {product.id}"
+    )
+    httpx_client.post.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_create_order_when_payment_fails(session: AsyncSession):
     user = await UserFactory().create(session)
     product = await ProductFactory(base_price=10.0).create(session)
     variation = await VariationFactory(price_change=2.5).create(session)
+    await link_product_variation(session, product, variation)
     httpx_client = AsyncMock()
     httpx_client.post.return_value = Mock(
         status_code=500, json=lambda: {"error": "declined"}
@@ -106,6 +143,7 @@ async def test_create_order_when_payment_service_is_unavailable(session: AsyncSe
     user = await UserFactory().create(session)
     product = await ProductFactory().create(session)
     variation = await VariationFactory().create(session)
+    await link_product_variation(session, product, variation)
     httpx_client = AsyncMock()
     httpx_client.post.side_effect = httpx.RequestError("boom")
 

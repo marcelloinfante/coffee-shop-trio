@@ -8,6 +8,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.user import User
 from app.models.order import Order, OrderIn
 from app.models.product import Product
+from app.models.product_variation_link import ProductVariationLink
 from app.models.variation import Variation
 from app.models.order_item import OrderItem
 
@@ -75,6 +76,22 @@ class CreateOrder:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Variation with id {item_in.variation_id} not found",
+                )
+
+            product_variation_stmt = select(ProductVariationLink).where(
+                ProductVariationLink.product_id == product.id,
+                ProductVariationLink.variation_id == variation.id,
+            )
+            product_variation_result = await session.exec(product_variation_stmt)
+            product_variation_link = product_variation_result.first()
+
+            if not product_variation_link:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=(
+                        f"Variation with id {item_in.variation_id} "
+                        f"is not available for product with id {item_in.product_id}"
+                    ),
                 )
 
             item_price = product.base_price + variation.price_change
