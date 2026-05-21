@@ -9,9 +9,9 @@ class OrderItemAdmin(ModelView, model=OrderItem):
     column_list = [
         OrderItem.id,
         OrderItem.price,
-        OrderItem.order_id,
-        OrderItem.product_id,
-        OrderItem.variation_id,
+        OrderItem.order,
+        OrderItem.product,
+        OrderItem.variation,
         OrderItem.created_at,
         OrderItem.updated_at,
     ]
@@ -30,37 +30,40 @@ class OrderItemAdmin(ModelView, model=OrderItem):
     column_details_list = [
         OrderItem.id,
         OrderItem.price,
-        OrderItem.order_id,
-        OrderItem.product_id,
-        OrderItem.variation_id,
+        OrderItem.order,
+        OrderItem.product,
+        OrderItem.variation,
         OrderItem.created_at,
         OrderItem.updated_at,
     ]
 
     form_columns = [
         OrderItem.price,
-        OrderItem.order_id,
-        OrderItem.product_id,
-        OrderItem.variation_id,
+        OrderItem.order,
+        OrderItem.product,
+        OrderItem.variation,
     ]
 
-    form_create_rules = [
-        "price",
-        "order_id",
-        "product_id",
-        "variation_id",
-    ]
-
-    form_edit_rules = [
-        "price",
-    ]
-
-    column_labels = {
-        OrderItem.order_id: "Order",
-        OrderItem.product_id: "Product",
-        OrderItem.variation_id: "Variation",
+    column_formatters = {
+        OrderItem.order: lambda m, a: f"Order {m.order.id}" if m.order else None,
+        OrderItem.product: lambda m, a: m.product.name if m.product else None,
+        OrderItem.variation: lambda m, a: m.variation.name if m.variation else None,
+        OrderItem.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        OrderItem.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
     }
 
-    column_formatters = {}
-
-    column_formatters_detail = {}
+    column_formatters_detail = {
+        OrderItem.order: lambda m, a: f"Order {m.order.id}" if m.order else None,
+        OrderItem.product: lambda m, a: m.product.name if m.product else None,
+        OrderItem.variation: lambda m, a: m.variation.name if m.variation else None,
+        OrderItem.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        OrderItem.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
+    }

@@ -31,16 +31,6 @@ class ProductVariationLinkAdmin(ModelView, model=ProductVariationLink):
         ProductVariationLink.variation_id,
     ]
 
-    form_create_rules = [
-        "product_id",
-        "variation_id",
-    ]
-
-    form_edit_rules = [
-        "product_id",
-        "variation_id",
-    ]
-
     column_labels = {
         ProductVariationLink.product_id: "Product",
         ProductVariationLink.variation_id: "Variation",

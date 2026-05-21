@@ -16,6 +16,7 @@ class UserAdmin(ModelView, model=User):
         User.last_name,
         User.created_at,
         User.updated_at,
+        User.orders,
     ]
 
     column_sortable_list = [
@@ -26,6 +27,7 @@ class UserAdmin(ModelView, model=User):
         User.last_name,
         User.created_at,
         User.updated_at,
+        User.orders,
     ]
 
     column_searchable_list = [
@@ -46,6 +48,7 @@ class UserAdmin(ModelView, model=User):
         User.last_name,
         User.created_at,
         User.updated_at,
+        User.orders,
     ]
 
     form_columns = [
@@ -55,6 +58,7 @@ class UserAdmin(ModelView, model=User):
         User.hashed_password,
         User.first_name,
         User.last_name,
+        User.orders,
     ]
 
     form_create_rules = [
@@ -69,13 +73,26 @@ class UserAdmin(ModelView, model=User):
         "role",
         "first_name",
         "last_name",
+        "orders",
     ]
 
     column_labels = {User.hashed_password: "Password"}
 
-    column_formatters = {}
+    column_formatters = {
+        User.orders: lambda m, a: [
+            f"Order {order.id}" if order else None for order in m.orders
+        ],
+        User.created_at: lambda m, a: m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None,
+        User.updated_at: lambda m, a: m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None,
+    }
 
-    column_formatters_detail = {}
+    column_formatters_detail = {
+        User.orders: lambda m, a: [
+            f"Order {order.id}" if order else None for order in m.orders
+        ],
+        User.created_at: lambda m, a: m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None,
+        User.updated_at: lambda m, a: m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None,
+    }
 
     async def on_model_change(self, data, model, is_created, request) -> None:
         if is_created:

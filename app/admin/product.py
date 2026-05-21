@@ -10,6 +10,8 @@ class ProductAdmin(ModelView, model=Product):
         Product.id,
         Product.name,
         Product.base_price,
+        Product.variations,
+        Product.order_items,
         Product.created_at,
         Product.updated_at,
     ]
@@ -31,6 +33,8 @@ class ProductAdmin(ModelView, model=Product):
         Product.id,
         Product.name,
         Product.base_price,
+        Product.variations,
+        Product.order_items,
         Product.created_at,
         Product.updated_at,
     ]
@@ -38,20 +42,38 @@ class ProductAdmin(ModelView, model=Product):
     form_columns = [
         Product.name,
         Product.base_price,
-    ]
-
-    form_create_rules = [
-        "name",
-        "base_price",
-    ]
-
-    form_edit_rules = [
-        "name",
-        "base_price",
+        Product.variations,
+        Product.order_items,
     ]
 
     column_labels = {}
 
-    column_formatters = {}
+    column_formatters = {
+        Product.variations: lambda m, a: [
+            variation.name if variation else None for variation in m.variations
+        ],
+        Product.order_items: lambda m, a: [
+            f"OrderItem {item.id}" if item else None for item in m.order_items
+        ],
+        Product.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        Product.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
+    }
 
-    column_formatters_detail = {}
+    column_formatters_detail = {
+        Product.variations: lambda m, a: [
+            variation.name if variation else None for variation in m.variations
+        ],
+        Product.order_items: lambda m, a: [
+            f"OrderItem {item.id}" if item else None for item in m.order_items
+        ],
+        Product.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        Product.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
+    }

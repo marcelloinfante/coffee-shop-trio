@@ -11,6 +11,8 @@ class OrderAdmin(ModelView, model=Order):
         Order.total_price,
         Order.status,
         Order.user_id,
+        Order.user,
+        Order.items,
         Order.created_at,
         Order.updated_at,
     ]
@@ -33,6 +35,8 @@ class OrderAdmin(ModelView, model=Order):
         Order.total_price,
         Order.status,
         Order.user_id,
+        Order.user,
+        Order.items,
         Order.created_at,
         Order.updated_at,
     ]
@@ -40,24 +44,36 @@ class OrderAdmin(ModelView, model=Order):
     form_columns = [
         Order.total_price,
         Order.status,
-        Order.user_id,
+        Order.user,
+        Order.items,
     ]
 
-    form_create_rules = [
-        "total_price",
-        "status",
-        "user_id",
-    ]
-
-    form_edit_rules = [
-        "total_price",
-        "status",
-    ]
-
-    column_labels = {
-        Order.user_id: "User",
+    column_formatters = {
+        Order.user: lambda m, a: (
+            f"{m.user.first_name} {m.user.last_name}" if m.user else None
+        ),
+        Order.items: lambda m, a: [
+            f"OrderItem {item.id}" if item else None for item in m.items
+        ],
+        Order.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        Order.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
     }
 
-    column_formatters = {}
-
-    column_formatters_detail = {}
+    column_formatters_detail = {
+        Order.user: lambda m, a: (
+            f"{m.user.first_name} {m.user.last_name}" if m.user else None
+        ),
+        Order.items: lambda m, a: [
+            f"OrderItem {item.id}" if item else None for item in m.items
+        ],
+        Order.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        Order.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
+    }
