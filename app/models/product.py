@@ -15,20 +15,21 @@ from app.models.product_variation_link import ProductVariationLink
 
 class ProductBase(BaseSQLModel):
     """Base product model with common product fields.
-    
+
     Attributes:
         name: Product name (e.g., 'Latte', 'Espresso').
         base_price: Base price before variations.
     """
+
     name: str
     base_price: float
 
 
 class Product(ProductBase, table=True):
     """Product database model.
-    
+
     Represents a menu item that can be ordered with different variations.
-    
+
     Attributes:
         id: Unique product identifier (UUID).
         variations: Available variations for this product (sizes, flavors, etc.).
@@ -36,6 +37,7 @@ class Product(ProductBase, table=True):
         created_at: Timestamp when product was created.
         updated_at: Timestamp when product was last updated.
     """
+
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     variations: list["Variation"] = Relationship(
@@ -68,10 +70,11 @@ class Product(ProductBase, table=True):
 
 class ProductRead(ProductBase):
     """Schema for reading product data (API responses).
-    
+
     Attributes:
         id: Product unique identifier.
     """
+
     id: UUID
 
 

@@ -16,13 +16,13 @@ from app.utils.encrypt_password import encrypt_password
 
 async def seed():
     """Seed the database with initial test data.
-    
+
     Populates the database with:
     - A test manager user account
     - Coffee products (Latte, Espresso, Macchiato, Iced Coffee)
     - Food items (Donuts)
     - Various product variations (flavors, sizes, toppings)
-    
+
     This function should be run once during initial setup or testing.
     """
     async with AsyncSession(engine) as session:

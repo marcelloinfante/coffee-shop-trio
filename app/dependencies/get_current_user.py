@@ -23,19 +23,19 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 class GetCurrentUser:
     """Dependency for authenticating and authorizing users from JWT tokens.
-    
+
     This dependency validates JWT tokens, retrieves the authenticated user,
     and optionally enforces role-based access control.
-    
+
     Attributes:
         role: The minimum role required to access the endpoint.
               Defaults to CUSTOMER (any authenticated user).
               Set to MANAGER to restrict access to managers only.
     """
-    
+
     def __init__(self, role: RoleEnum = RoleEnum.CUSTOMER):
         """Initialize the dependency with a required role.
-        
+
         Args:
             role: The role required to access the endpoint.
                   Defaults to CUSTOMER (any authenticated user).
@@ -48,14 +48,14 @@ class GetCurrentUser:
         token: str = Depends(oauth2_scheme),
     ) -> User:
         """Authenticate user from JWT token and enforce role requirements.
-        
+
         Args:
             session: Database session for querying user data.
             token: JWT access token from the Authorization header.
-            
+
         Returns:
             User: The authenticated user object.
-            
+
         Raises:
             HTTPException: 401 if token is invalid or user not found.
             HTTPException: 403 if user doesn't have required role (MANAGER).

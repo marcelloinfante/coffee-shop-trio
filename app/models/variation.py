@@ -16,20 +16,21 @@ from app.models.product_variation_link import ProductVariationLink
 
 class VariationBase(BaseSQLModel):
     """Base variation model with common variation fields.
-    
+
     Attributes:
         name: Variation name (e.g., 'Large', 'Vanilla', 'Extra Shot').
         price_change: Price adjustment for this variation (can be negative).
     """
+
     name: str
     price_change: float
 
 
 class Variation(VariationBase, table=True):
     """Variation database model.
-    
+
     Represents a customization option that can be applied to products.
-    
+
     Attributes:
         id: Unique variation identifier (UUID).
         products: Products that offer this variation.
@@ -37,6 +38,7 @@ class Variation(VariationBase, table=True):
         created_at: Timestamp when variation was created.
         updated_at: Timestamp when variation was last updated.
     """
+
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     products: list["Product"] = Relationship(
@@ -69,10 +71,11 @@ class Variation(VariationBase, table=True):
 
 class VariationRead(VariationBase):
     """Schema for reading variation data (API responses).
-    
+
     Attributes:
         id: Variation unique identifier.
     """
+
     id: UUID
 
 

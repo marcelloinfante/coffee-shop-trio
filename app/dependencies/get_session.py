@@ -12,13 +12,13 @@ from app.db import engine
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
     """Provide a database session for the duration of a request.
-    
+
     Creates an async database session that is automatically closed
     after the request completes. Use as a FastAPI dependency.
-    
+
     Yields:
         AsyncSession: An active database session.
-        
+
     Example:
         >>> @app.get("/users")
         >>> async def get_users(session: AsyncSession = Depends(get_session)):

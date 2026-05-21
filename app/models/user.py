@@ -21,34 +21,37 @@ from app.models.base import BaseSQLModel
 
 class AuthTypeEnum(str, Enum):
     """Authentication type enumeration.
-    
+
     Attributes:
         JWT: Standard JWT token authentication.
         GOOGLE: Google OAuth authentication.
     """
+
     JWT = "JWT"
     GOOGLE = "GOOGLE"
 
 
 class RoleEnum(str, Enum):
     """User role enumeration.
-    
+
     Attributes:
         MANAGER: Manager role with elevated permissions.
         CUSTOMER: Standard customer role.
     """
+
     MANAGER = "manager"
     CUSTOMER = "customer"
 
 
 class UserBase(BaseSQLModel):
     """Base user model with common user fields.
-    
+
     Attributes:
         email: User's email address (indexed for fast lookup).
         first_name: User's first name.
         last_name: User's last name.
     """
+
     email: EmailStr = Field(index=True, sa_type=AutoString, max_length=255)
     first_name: str = Field(max_length=50)
     last_name: str = Field(max_length=50)
@@ -56,10 +59,10 @@ class UserBase(BaseSQLModel):
 
 class User(UserBase, table=True):
     """User database model.
-    
+
     Represents a user account in the database with authentication credentials,
     role information, and relationships to orders.
-    
+
     Attributes:
         id: Unique user identifier (UUID).
         role: User's role (CUSTOMER or MANAGER).
@@ -69,6 +72,7 @@ class User(UserBase, table=True):
         created_at: Timestamp when user was created.
         updated_at: Timestamp when user was last updated.
     """
+
     __table_args__ = (UniqueConstraint("email"),)
 
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
@@ -101,29 +105,31 @@ class User(UserBase, table=True):
 
 class UserRegister(UserBase):
     """Schema for user registration.
-    
+
     Attributes:
         password: Plain text password (will be hashed before storage).
     """
+
     password: str
 
 
 class UserLogin(BaseSQLModel):
     """Schema for user login credentials.
-    
+
     Attributes:
         email: User's email address.
         password: User's password.
     """
+
     email: EmailStr
     password: str
 
 
 class UserRead(UserBase):
     """Schema for reading user data (API responses).
-    
+
     Includes all user information except sensitive fields like password.
-    
+
     Attributes:
         id: User's unique identifier.
         role: User's role.
@@ -131,6 +137,7 @@ class UserRead(UserBase):
         created_at: Account creation timestamp.
         updated_at: Last update timestamp.
     """
+
     id: UUID
 
     role: RoleEnum
@@ -142,47 +149,51 @@ class UserRead(UserBase):
 
 class UserSession(BaseSQLModel):
     """Schema for authenticated user session.
-    
+
     Returned after successful login or registration.
-    
+
     Attributes:
         user: User information.
         access_token: JWT access token for authentication.
     """
+
     user: UserRead
     access_token: str
 
 
 class UserToken(BaseModel):
     """OAuth2-compatible token response.
-    
+
     Attributes:
         token_type: Always 'bearer' for OAuth2.
         access_token: JWT access token.
     """
+
     token_type: Literal["bearer"] = "bearer"
     access_token: str
 
 
 class UserUpdate(BaseSQLModel):
     """Schema for updating user profile.
-    
+
     All fields are optional to allow partial updates.
-    
+
     Attributes:
         first_name: Updated first name.
         last_name: Updated last name.
     """
+
     first_name: str | None = Field(default=None, max_length=50)
     last_name: str | None = Field(default=None, max_length=50)
 
 
 class GoogleLogin(BaseSQLModel):
     """Schema for Google OAuth login URL.
-    
+
     Attributes:
         url: Google OAuth authorization URL.
     """
+
     url: str = (
         f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={settings.google_client_id}&redirect_uri={settings.google_redirect_url}&scope=openid%20profile%20email&access_type=offline"
     )
@@ -190,15 +201,16 @@ class GoogleLogin(BaseSQLModel):
 
 class GoogleAuth(BaseModel):
     """Schema for Google OAuth user information.
-    
+
     Contains user data received from Google OAuth.
-    
+
     Attributes:
         id: Google user ID.
         email: User's email from Google.
         given_name: User's first name from Google.
         family_name: User's last name from Google.
     """
+
     id: str
     email: EmailStr
     given_name: str

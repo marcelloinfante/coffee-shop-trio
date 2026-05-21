@@ -11,10 +11,11 @@ from app.models.product_variation_link import ProductVariationLink
 
 class ProductVariationLinkAdmin(ModelView, model=ProductVariationLink):
     """Admin view for managing ProductVariationLink records.
-    
+
     Provides interface for viewing and managing which variations
     are available for each product in the SQLAdmin admin panel.
     """
+
     icon = "fa-solid fa-link"
 
     column_list = [

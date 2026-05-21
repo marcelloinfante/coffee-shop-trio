@@ -11,17 +11,17 @@ from fastapi import HTTPException, status
 
 def handle_http_exception(func):
     """Decorator to handle exceptions in interactor methods.
-    
+
     Catches and handles exceptions that occur during interactor execution:
     - HTTPException: Re-raises as-is to preserve specific HTTP errors
     - Other exceptions: Converts to 400 Bad Request with generic message
-    
+
     Args:
         func: The interactor method to wrap with exception handling.
-        
+
     Returns:
         Wrapped function with exception handling.
-        
+
     Example:
         >>> class MyInteractor:
         >>>     @classmethod
@@ -30,6 +30,7 @@ def handle_http_exception(func):
         >>>         # Method logic that may raise exceptions
         >>>         pass
     """
+
     def wrapper(cls, *args, **kwargs):
         try:
             res = func(cls, *args, **kwargs)

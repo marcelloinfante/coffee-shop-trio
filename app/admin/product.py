@@ -10,10 +10,11 @@ from app.models.product import Product
 
 class ProductAdmin(ModelView, model=Product):
     """Admin view for managing Product records.
-    
+
     Provides interface for viewing and managing menu products
     in the SQLAdmin admin panel.
     """
+
     icon = "fa-solid fa-coffee"
 
     column_list = [

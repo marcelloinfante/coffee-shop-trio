@@ -10,10 +10,11 @@ from app.models.order_item import OrderItem
 
 class OrderItemAdmin(ModelView, model=OrderItem):
     """Admin view for managing OrderItem records.
-    
+
     Provides interface for viewing and managing individual items
     within orders in the SQLAdmin admin panel.
     """
+
     icon = "fa-solid fa-list"
 
     column_list = [

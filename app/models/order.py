@@ -16,20 +16,21 @@ from app.models.status import StatusEnum
 
 class OrderBase(BaseSQLModel):
     """Base order model with common order fields.
-    
+
     Attributes:
         total_price: Total price of the order.
         status: Current order status (WAITING, PREPARATION, READY, DELIVERED).
     """
+
     total_price: float
     status: StatusEnum = StatusEnum.WAITING
 
 
 class Order(OrderBase, table=True):
     """Order database model.
-    
+
     Represents a customer order with items, user relationship, and status tracking.
-    
+
     Attributes:
         id: Unique order identifier (UUID).
         user_id: ID of the user who placed the order.
@@ -38,6 +39,7 @@ class Order(OrderBase, table=True):
         created_at: Timestamp when order was created.
         updated_at: Timestamp when order was last updated.
     """
+
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     user_id: UUID | None = Field(default=None, foreign_key="user.id")
@@ -69,30 +71,33 @@ class Order(OrderBase, table=True):
 
 class OrderIn(BaseSQLModel):
     """Schema for creating a new order.
-    
+
     Attributes:
         items: List of order items to include in the order.
     """
+
     items: list["OrderItemIn"]
 
 
 class OrderUpdate(BaseSQLModel):
     """Schema for updating order status.
-    
+
     Attributes:
         status: New order status.
     """
+
     status: StatusEnum
 
 
 class OrderRead(OrderBase):
     """Schema for reading order data (API responses).
-    
+
     Attributes:
         id: Order unique identifier.
         items: List of items in the order.
         created_at: Order creation timestamp.
     """
+
     id: UUID
 
     items: list["OrderItemRead"]

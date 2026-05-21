@@ -29,13 +29,13 @@ from app.admin.product_variation_link import ProductVariationLinkAdmin
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application lifespan events.
-    
+
     Initializes resources on startup (HTTP client) and cleans them up
     on shutdown to ensure proper resource management.
-    
+
     Args:
         app: The FastAPI application instance.
-        
+
     Yields:
         None: Control during application runtime.
     """
@@ -58,7 +58,7 @@ app.add_middleware(
 @app.get("/healthcheck", status_code=200)
 async def healthcheck():
     """Check if the application is running and healthy.
-    
+
     Returns:
         dict: A dictionary with the application status.
     """

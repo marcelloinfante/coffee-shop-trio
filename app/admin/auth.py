@@ -20,17 +20,17 @@ from app.utils.decode_access_token import decode_access_token
 
 class AdminAuth(AuthenticationBackend):
     """Authentication backend for SQLAdmin admin panel.
-    
+
     Handles login, logout, and authentication verification for the admin interface.
     Only allows users with MANAGER role to access the admin panel.
     """
-    
+
     async def login(self, request: Request) -> bool:
         """Authenticate admin user and create session.
-        
+
         Args:
             request: The HTTP request containing login credentials.
-            
+
         Returns:
             bool: True if authentication successful and user is a manager.
         """
@@ -51,10 +51,10 @@ class AdminAuth(AuthenticationBackend):
 
     async def logout(self, request: Request) -> bool:
         """Clear the admin session.
-        
+
         Args:
             request: The HTTP request.
-            
+
         Returns:
             bool: Always True after clearing session.
         """
@@ -63,10 +63,10 @@ class AdminAuth(AuthenticationBackend):
 
     async def authenticate(self, request: Request) -> bool:
         """Verify admin authentication on each request.
-        
+
         Args:
             request: The HTTP request containing session data.
-            
+
         Returns:
             bool: True if user is authenticated and has MANAGER role.
         """

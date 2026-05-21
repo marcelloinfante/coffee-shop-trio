@@ -12,10 +12,11 @@ from app.utils.encrypt_password import encrypt_password
 
 class UserAdmin(ModelView, model=User):
     """Admin view for managing User records.
-    
+
     Provides interface for viewing and managing user accounts
     in the SQLAdmin admin panel.
     """
+
     icon = "fa-solid fa-user"
 
     column_list = [
@@ -92,16 +93,24 @@ class UserAdmin(ModelView, model=User):
         User.orders: lambda m, a: [
             f"Order {order.id}" if order else None for order in m.orders
         ],
-        User.created_at: lambda m, a: m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None,
-        User.updated_at: lambda m, a: m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None,
+        User.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        User.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
     }
 
     column_formatters_detail = {
         User.orders: lambda m, a: [
             f"Order {order.id}" if order else None for order in m.orders
         ],
-        User.created_at: lambda m, a: m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None,
-        User.updated_at: lambda m, a: m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None,
+        User.created_at: lambda m, a: (
+            m.created_at.strftime("%B %d, %Y, %I:%M %p") if m.created_at else None
+        ),
+        User.updated_at: lambda m, a: (
+            m.updated_at.strftime("%B %d, %Y, %I:%M %p") if m.updated_at else None
+        ),
     }
 
     async def on_model_change(self, data, model, is_created, request) -> None:

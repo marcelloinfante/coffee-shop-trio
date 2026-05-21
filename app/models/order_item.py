@@ -16,18 +16,19 @@ from app.models.base import BaseSQLModel
 
 class OrderItemBase(BaseSQLModel):
     """Base order item model with common order item fields.
-    
+
     Attributes:
         price: Price of this specific item (product base price + variation).
     """
+
     price: float
 
 
 class OrderItem(OrderItemBase, table=True):
     """Order item database model.
-    
+
     Represents a single item in an order with its product, variation, and price.
-    
+
     Attributes:
         id: Unique order item identifier (UUID).
         order_id: ID of the order this item belongs to.
@@ -39,6 +40,7 @@ class OrderItem(OrderItemBase, table=True):
         created_at: Timestamp when order item was created.
         updated_at: Timestamp when order item was last updated.
     """
+
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
 
     order_id: UUID | None = Field(default=None, foreign_key="order.id")
@@ -76,22 +78,24 @@ class OrderItem(OrderItemBase, table=True):
 
 class OrderItemIn(BaseSQLModel):
     """Schema for creating a new order item.
-    
+
     Attributes:
         product_id: ID of the product to order.
         variation_id: ID of the variation to apply.
     """
+
     product_id: UUID
     variation_id: UUID
 
 
 class OrderItemRead(OrderItemBase):
     """Schema for reading order item data (API responses).
-    
+
     Attributes:
         product: Product information.
         variation: Variation information.
     """
+
     product: "ProductRead"
     variation: "VariationRead"
 
