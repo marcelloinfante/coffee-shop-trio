@@ -16,6 +16,7 @@ from app.api.v1 import app as v1
 
 from app.db import engine
 from app.config import settings
+from app.logger import setup_logging
 
 from app.admin.auth import AdminAuth
 from app.admin.user import UserAdmin
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI):
     Yields:
         None: Control during application runtime.
     """
+    setup_logging()
     app.httpx_client = httpx.AsyncClient()
     yield
     await app.httpx_client.aclose()
