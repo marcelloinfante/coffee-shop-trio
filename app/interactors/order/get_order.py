@@ -12,11 +12,30 @@ from app.decorators.handle_http_exception import handle_http_exception
 
 
 class GetOrder:
+    """Interactor for retrieving a specific order.
+    
+    This interactor fetches an order by ID and ensures the order belongs to
+    the currently authenticated user.
+    """
+    
     @classmethod
     @handle_http_exception
     async def call(
         cls, order_id: UUID, session: AsyncSession, current_user: User
     ) -> Order:
+        """Retrieve a specific order for the current user.
+        
+        Args:
+            order_id (UUID): The unique identifier of the order to retrieve.
+            session (AsyncSession): The database session for performing the query.
+            current_user (User): The authenticated user requesting the order.
+            
+        Returns:
+            Order: The requested order object.
+            
+        Raises:
+            HTTPException: If the order is not found or doesn't belong to the user (404).
+        """
         stmt = (
             select(Order)
             .where(Order.user_id == current_user.id)

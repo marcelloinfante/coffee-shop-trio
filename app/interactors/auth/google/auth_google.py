@@ -12,9 +12,28 @@ from app.decorators.handle_http_exception import handle_http_exception
 
 
 class AuthGoogle:
+    """Interactor for handling Google OAuth authentication.
+    
+    This interactor processes Google OAuth authorization codes, exchanges them
+    for access tokens, retrieves user information from Google, and creates or
+    updates user accounts in the system.
+    """
+    
     @classmethod
     @handle_http_exception
     async def call(cls, code: str, session: AsyncSession) -> UserSession:
+        """Authenticate a user via Google OAuth.
+        
+        Args:
+            code (str): The authorization code received from Google OAuth flow.
+            session (AsyncSession): The database session for performing operations.
+            
+        Returns:
+            UserSession: Object containing the user information and access token.
+            
+        Raises:
+            Exception: If unable to fetch access token or user info from Google.
+        """
         token_url = "https://accounts.google.com/o/oauth2/token"
         data = {
             "code": code,

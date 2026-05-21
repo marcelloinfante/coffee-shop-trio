@@ -12,9 +12,27 @@ from app.decorators.handle_http_exception import handle_http_exception
 
 
 class Login:
+    """Interactor for user login with JWT authentication.
+    
+    This interactor handles user authentication by verifying credentials and
+    generating access tokens for authenticated users.
+    """
+    
     @classmethod
     @handle_http_exception
     async def call(cls, user: UserLogin, session: AsyncSession) -> UserSession:
+        """Authenticate a user and generate an access token.
+        
+        Args:
+            user (UserLogin): The login credentials (email and password).
+            session (AsyncSession): The database session for performing operations.
+            
+        Returns:
+            UserSession: Object containing the authenticated user and access token.
+            
+        Raises:
+            HTTPException: If credentials are incorrect (401).
+        """
         user = await cls._authenticate_user(user, session)
 
         if not user:
@@ -30,6 +48,15 @@ class Login:
 
     @classmethod
     async def _authenticate_user(cls, user: UserLogin, session: AsyncSession) -> User:
+        """Verify user credentials against the database.
+        
+        Args:
+            user (UserLogin): The login credentials to verify.
+            session (AsyncSession): The database session for querying.
+            
+        Returns:
+            User: The authenticated user if credentials are valid, False otherwise.
+        """
         statement = select(User).where(User.email == user.email)
         results = await session.exec(statement)
 

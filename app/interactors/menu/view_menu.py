@@ -7,11 +7,22 @@ from app.decorators.handle_http_exception import handle_http_exception
 
 
 class ViewMenu:
+    """Interactor for retrieving the complete menu.
+    
+    This interactor fetches all products along with their available variations,
+    providing the complete menu data for display to customers.
+    """
+    
     @classmethod
     @handle_http_exception
     async def call(cls, session: AsyncSession) -> list[Product]:
-        """
-        Retrieve all products with their variations to display the menu
+        """Retrieve all products with their variations to display the menu.
+        
+        Args:
+            session (AsyncSession): The database session for performing the query.
+            
+        Returns:
+            list[Product]: A list of all products with their variations eagerly loaded.
         """
         stmt = select(Product).options(selectinload(Product.variations))
         result = await session.exec(stmt)
