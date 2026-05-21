@@ -90,9 +90,7 @@ class GetCurrentUser:
             token_role = payload.get("role")
 
             if token_role != "manager" or user.role is not RoleEnum.MANAGER:
-                logger.warning(
-                    "Forbidden: user id=%s lacks manager role", user.id
-                )
+                logger.warning("Forbidden: user id=%s lacks manager role", user.id)
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Manager access required",
