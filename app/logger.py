@@ -13,12 +13,6 @@ import sys
 
 from app.config import EnvironmentEnum, settings
 
-_DEV_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s"
-_PROD_FORMAT = (
-    '{"time": "%(asctime)s", "level": "%(levelname)s",'
-    ' "logger": "%(name)s", "line": %(lineno)d, "message": "%(message)s"}'
-)
-
 _APP_LOGGER_NAME = "app"
 
 
@@ -30,7 +24,6 @@ def setup_logging() -> None:
     """
     is_dev = settings.environment == EnvironmentEnum.DEVELOPMENT
     level = logging.DEBUG if is_dev else logging.INFO
-    fmt = _DEV_FORMAT if is_dev else _PROD_FORMAT
 
     logger = logging.getLogger(_APP_LOGGER_NAME)
 
@@ -38,7 +31,7 @@ def setup_logging() -> None:
         return
 
     handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(logging.Formatter(fmt, datefmt="%Y-%m-%dT%H:%M:%S"))
+    handler.setFormatter(logging.Formatter("%(levelname)10s   %(message)s"))
     handler.setLevel(level)
 
     logger.setLevel(level)
