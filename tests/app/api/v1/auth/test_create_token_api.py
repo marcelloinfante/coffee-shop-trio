@@ -22,7 +22,10 @@ async def test_create_token(client: AsyncClient, session: AsyncSession):
     )
 
     assert response.status_code == 200
-    assert UserToken(**response.json())
+    token = UserToken(**response.json())
+    assert token.token_type == "bearer"
+    assert isinstance(token.access_token, str)
+    assert len(token.access_token) > 0
 
 
 @pytest.mark.asyncio
@@ -70,7 +73,7 @@ async def test_create_token_user_with_empty_username(client: AsyncClient):
         },
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 422
 
 
 @pytest.mark.asyncio
@@ -85,4 +88,23 @@ async def test_create_token_user_with_empty_password(client: AsyncClient):
         },
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_create_token_response_has_bearer_type(
+    client: AsyncClient, session: AsyncSession
+):
+    user_factory = UserFactory()
+    await user_factory.create(session)
+
+    response = await client.post(
+        "/auth/token",
+        data={
+            "username": user_factory.email,
+            "password": user_factory.password,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"

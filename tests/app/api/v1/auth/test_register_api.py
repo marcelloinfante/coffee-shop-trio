@@ -17,7 +17,6 @@ async def test_register(client: AsyncClient, session: AsyncSession):
 
     statement = select(User).where(User.email == user.email)
     result = await session.exec(statement)
-
     user_db = result.one()
 
     assert user_db
@@ -25,7 +24,12 @@ async def test_register(client: AsyncClient, session: AsyncSession):
 
     assert response.status_code == 201
 
-    assert UserSession(**response.json())
+    session_data = UserSession.model_validate(response.json())
+    assert session_data.user.email == user.email
+    assert session_data.user.first_name == user.first_name
+    assert session_data.user.last_name == user.last_name
+    assert isinstance(session_data.access_token, str)
+    assert len(session_data.access_token) > 0
 
 
 @pytest.mark.asyncio
@@ -33,8 +37,9 @@ async def test_register_duplicated_email(client: AsyncClient, session: AsyncSess
     user = UserFactory()
     await user.create(session)
 
-    with pytest.raises(Exception) as e:
-        await client.post("/auth/register", json=user.model_dump(by_alias=True))
+    response = await client.post("/auth/register", json=user.model_dump(by_alias=True))
+
+    assert response.status_code == 400
 
 
 @pytest.mark.asyncio
