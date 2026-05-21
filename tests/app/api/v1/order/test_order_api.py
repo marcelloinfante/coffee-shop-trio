@@ -22,11 +22,11 @@ from tests.factories.variation import VariationFactory
 @pytest.fixture
 def mock_httpx_client():
     httpx_client = AsyncMock()
-    app.httpx_client = httpx_client
+    app.state.httpx_client = httpx_client
 
     yield httpx_client
 
-    delattr(app, "httpx_client")
+    delattr(app.state, "httpx_client")
 
 
 @pytest.mark.asyncio

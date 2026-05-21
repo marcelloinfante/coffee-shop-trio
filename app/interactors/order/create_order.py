@@ -19,14 +19,14 @@ logger = get_logger(__name__)
 
 class CreateOrder:
     """Interactor for creating a new customer order.
-    
+
     This interactor handles the complete order creation process including:
     - Validating products and variations
     - Calculating total price
     - Processing payment through external payment service
     - Creating order and order items in the database
     """
-    
+
     @classmethod
     @handle_http_exception
     async def call(
@@ -37,16 +37,16 @@ class CreateOrder:
         httpx_client: httpx.AsyncClient,
     ) -> Order:
         """Create a new order with payment processing.
-        
+
         Args:
             order_in (OrderIn): The order input data containing items to be ordered.
             session (AsyncSession): The database session for performing operations.
             current_user (User): The authenticated user placing the order.
             httpx_client (httpx.AsyncClient): HTTP client for external API calls.
-            
+
         Returns:
             Order: The created order object with all items.
-            
+
         Raises:
             HTTPException: If product/variation not found (404), payment fails (402),
                          or payment service is unavailable (503).
@@ -105,18 +105,18 @@ class CreateOrder:
                 "Payment service response: status=%s",
                 payment_response.status_code,
             )
-            logger.debug("Payment service body: %s", payment_response.text)
+            logger.debug("Payment service body: %s", payment_response.json())
 
             if payment_response.status_code != 200:
                 logger.warning(
                     "Payment failed for user id=%s: status=%s body=%s",
                     current_user.id,
                     payment_response.status_code,
-                    payment_response.text,
+                    payment_response.json(),
                 )
                 raise HTTPException(
                     status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                    detail=f"Payment failed: {payment_response.text}",
+                    detail=f"Payment failed: {payment_response.json()}",
                 )
 
         except httpx.RequestError as e:

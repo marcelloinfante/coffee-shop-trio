@@ -31,7 +31,7 @@ async def create_order(
 ):
     """Place a new order"""
     return await CreateOrder.call(
-        order, session, current_user, request.app.httpx_client
+        order, session, current_user, request.app.state.httpx_client
     )
 
 
@@ -55,5 +55,5 @@ async def update_order_status(
 ):
     """Update order status"""
     return await UpdateOrderStatus.call(
-        order_id, order_update, session, current_user, request.app.httpx_client
+        order_id, order_update, session, current_user, request.app.state.httpx_client
     )

@@ -41,9 +41,11 @@ async def lifespan(app: FastAPI):
         None: Control during application runtime.
     """
     setup_logging()
-    app.httpx_client = httpx.AsyncClient()
+    httpx_client = httpx.AsyncClient()
+    app.state.httpx_client = httpx_client
+    v1.state.httpx_client = httpx_client
     yield
-    await app.httpx_client.aclose()
+    await httpx_client.aclose()
 
 
 app = FastAPI(lifespan=lifespan)

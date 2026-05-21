@@ -81,7 +81,9 @@ async def test_create_order_when_payment_fails(session: AsyncSession):
     product = await ProductFactory(base_price=10.0).create(session)
     variation = await VariationFactory(price_change=2.5).create(session)
     httpx_client = AsyncMock()
-    httpx_client.post.return_value = Mock(status_code=500, text="declined")
+    httpx_client.post.return_value = Mock(
+        status_code=500, json=lambda: {"error": "declined"}
+    )
 
     with pytest.raises(HTTPException) as exc_info:
         await CreateOrder.call(
@@ -96,7 +98,7 @@ async def test_create_order_when_payment_fails(session: AsyncSession):
         )
 
     assert exc_info.value.status_code == 402
-    assert exc_info.value.detail == "Payment failed: declined"
+    assert exc_info.value.detail == "Payment failed: {'error': 'declined'}"
 
 
 @pytest.mark.asyncio
