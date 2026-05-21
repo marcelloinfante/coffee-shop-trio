@@ -31,9 +31,9 @@ def handle_http_exception(func):
         >>>         pass
     """
 
-    def wrapper(cls, *args, **kwargs):
+    async def wrapper(cls, *args, **kwargs):
         try:
-            res = func(cls, *args, **kwargs)
+            return await func(cls, *args, **kwargs)
 
         except HTTPException as http_ex:
             raise http_ex
@@ -46,7 +46,5 @@ def handle_http_exception(func):
                 detail="Data invalid",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-
-        return res
 
     return wrapper
