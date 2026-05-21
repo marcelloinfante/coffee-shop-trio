@@ -36,6 +36,7 @@ The codebase is intentionally compact, but it does not feel like a toy project. 
 - JWT auth with python-jose
 - Google OAuth integration
 - Docker and Docker Compose
+- Multi-stage Docker build
 - Traefik for local HTTPS routing
 - pytest, pytest-asyncio, pytest-mock, coverage, pytest-cov
 - uv for dependency management and environment sync
@@ -94,7 +95,7 @@ Examples and response payloads are defined near the relevant models and endpoint
 
 #### Docker-first developer experience
 
-The default workflow is intentionally containerized. A new reviewer can build, migrate, run, and test the project with a short set of commands and no dependency guesswork.
+The default workflow is intentionally containerized. A new reviewer can build, migrate, run, and test the project with a short set of commands and no dependency guesswork. The Docker image itself uses a multi-stage build, which keeps the runtime image cleaner and closer to deployment-oriented expectations.
 
 ## Main features
 
