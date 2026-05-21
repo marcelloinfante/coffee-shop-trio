@@ -78,9 +78,16 @@ class ProductRead(ProductBase):
     id: UUID
 
 
-from app.models.variation import Variation
+class ProductMenuRead(ProductRead):
+    """Schema for reading menu product data with available variations."""
+
+    variations: list["VariationRead"] = []
+
+
+from app.models.variation import Variation, VariationRead
 from app.models.order_item import OrderItem
 
 Product.model_rebuild()
 ProductBase.model_rebuild()
 ProductRead.model_rebuild()
+ProductMenuRead.model_rebuild()

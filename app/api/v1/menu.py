@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.models.product import ProductRead
+from app.models.product import ProductMenuRead
 
 from app.dependencies.get_session import get_session
 from app.interactors.menu.view_menu import ViewMenu
@@ -15,7 +15,7 @@ from app.interactors.menu.view_menu import ViewMenu
 router = APIRouter(prefix="/menu", tags=["menu"])
 
 
-@router.get("", response_model=list[ProductRead], status_code=200)
+@router.get("", response_model=list[ProductMenuRead], status_code=200)
 async def view_menu(session: AsyncSession = Depends(get_session)):
     """View the menu with all available products and variations"""
     return await ViewMenu.call(session)
