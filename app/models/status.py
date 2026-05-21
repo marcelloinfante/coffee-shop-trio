@@ -8,14 +8,7 @@ from enum import Enum
 
 
 class StatusEnum(str, Enum):
-    """Order status enumeration.
-
-    Attributes:
-        WAITING: Order placed, waiting to be prepared.
-        PREPARATION: Order is being prepared.
-        READY: Order is ready for pickup/delivery.
-        DELIVERED: Order has been delivered to customer.
-    """
+    """Order status enumeration."""
 
     WAITING = "Waiting"
     PREPARATION = "Preparation"
@@ -24,11 +17,7 @@ class StatusEnum(str, Enum):
 
 
 class StatusBase:
-    """Base class for order status state machine.
-
-    Attributes:
-        next_status: The only valid next status from this state.
-    """
+    """Base class for the order status state machine."""
 
     next_status: StatusEnum | None = None
 

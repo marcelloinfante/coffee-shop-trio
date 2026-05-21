@@ -16,45 +16,34 @@ from sqlalchemy import UniqueConstraint, DateTime, func
 
 from app.config import settings
 
-from app.models.base import BaseSQLModel
+from app.models.base import BaseSQLModel, OpenAPIDocMixin
 
 
 class AuthTypeEnum(str, Enum):
-    """Authentication type enumeration.
-
-    Attributes:
-        JWT: Standard JWT token authentication.
-        GOOGLE: Google OAuth authentication.
-    """
+    """Authentication type enumeration."""
 
     JWT = "JWT"
     GOOGLE = "GOOGLE"
 
 
 class RoleEnum(str, Enum):
-    """User role enumeration.
-
-    Attributes:
-        MANAGER: Manager role with elevated permissions.
-        CUSTOMER: Standard customer role.
-    """
+    """User role enumeration."""
 
     MANAGER = "manager"
     CUSTOMER = "customer"
 
 
 class UserBase(BaseSQLModel):
-    """Base user model with common user fields.
+    """Base user model with common user fields."""
 
-    Attributes:
-        email: User's email address (indexed for fast lookup).
-        first_name: User's first name.
-        last_name: User's last name.
-    """
-
-    email: EmailStr = Field(index=True, sa_type=AutoString, max_length=255)
-    first_name: str = Field(max_length=50)
-    last_name: str = Field(max_length=50)
+    email: EmailStr = Field(
+        index=True,
+        sa_type=AutoString,
+        max_length=255,
+        description="User email address.",
+    )
+    first_name: str = Field(max_length=50, description="User first name.")
+    last_name: str = Field(max_length=50, description="User last name.")
 
 
 class User(UserBase, table=True):
@@ -62,24 +51,29 @@ class User(UserBase, table=True):
 
     Represents a user account in the database with authentication credentials,
     role information, and relationships to orders.
-
-    Attributes:
-        id: Unique user identifier (UUID).
-        role: User's role (CUSTOMER or MANAGER).
-        hashed_password: Bcrypt hashed password (None for OAuth users).
-        auth_type: Authentication method used (JWT or GOOGLE).
-        orders: List of orders placed by this user.
-        created_at: Timestamp when user was created.
-        updated_at: Timestamp when user was last updated.
     """
 
     __table_args__ = (UniqueConstraint("email"),)
 
-    id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
+    id: UUID | None = Field(
+        default_factory=uuid4,
+        primary_key=True,
+        unique=True,
+        description="Unique user identifier.",
+    )
 
-    role: RoleEnum = RoleEnum.CUSTOMER
-    hashed_password: str | None = None
-    auth_type: AuthTypeEnum = AuthTypeEnum.JWT
+    role: RoleEnum = Field(
+        default=RoleEnum.CUSTOMER,
+        description="User role.",
+    )
+    hashed_password: str | None = Field(
+        default=None,
+        description="Bcrypt hashed password. OAuth users may not have one.",
+    )
+    auth_type: AuthTypeEnum = Field(
+        default=AuthTypeEnum.JWT,
+        description="Authentication method used by the user.",
+    )
 
     orders: list["Order"] = Relationship(
         back_populates="user", sa_relationship_kwargs={"lazy": "selectin"}
@@ -87,6 +81,7 @@ class User(UserBase, table=True):
 
     created_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the user was created.",
         sa_column=Column(
             DateTime(timezone=True), server_default=func.now(), nullable=True
         ),
@@ -94,6 +89,7 @@ class User(UserBase, table=True):
 
     updated_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the user was last updated.",
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -104,117 +100,182 @@ class User(UserBase, table=True):
 
 
 class UserRegister(UserBase):
-    """Schema for user registration.
+    """Schema for user registration."""
 
-    Attributes:
-        password: Plain text password (will be hashed before storage).
-    """
+    password: str = Field(
+        description="Plain text password. It is hashed before storage."
+    )
 
-    password: str
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "email": "customer@example.com",
+            "firstName": "Ada",
+            "lastName": "Lovelace",
+            "password": "strong-password-123",
+        }
 
 
 class UserLogin(BaseSQLModel):
-    """Schema for user login credentials.
+    """Schema for user login credentials."""
 
-    Attributes:
-        email: User's email address.
-        password: User's password.
-    """
+    email: EmailStr = Field(description="User email address.")
+    password: str = Field(description="User password.")
 
-    email: EmailStr
-    password: str
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "email": "customer@example.com",
+            "password": "strong-password-123",
+        }
 
 
 class UserRead(UserBase):
     """Schema for reading user data (API responses).
 
     Includes all user information except sensitive fields like password.
-
-    Attributes:
-        id: User's unique identifier.
-        role: User's role.
-        auth_type: Authentication type used.
-        created_at: Account creation timestamp.
-        updated_at: Last update timestamp.
     """
 
-    id: UUID
+    id: UUID = Field(description="Unique user identifier.")
 
-    role: RoleEnum
-    auth_type: AuthTypeEnum
+    role: RoleEnum = Field(description="User role.")
+    auth_type: AuthTypeEnum = Field(description="Authentication type used.")
 
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime = Field(description="Timestamp when the account was created.")
+    updated_at: datetime = Field(description="Timestamp when the account was last updated.")
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "id": "0f1b2c3d-4e5f-4678-9abc-def012345678",
+            "email": "customer@example.com",
+            "firstName": "Ada",
+            "lastName": "Lovelace",
+            "role": "customer",
+            "authType": "JWT",
+            "createdAt": "2026-05-21T09:30:00Z",
+            "updatedAt": "2026-05-21T09:30:00Z",
+        }
 
 
 class UserSession(BaseSQLModel):
     """Schema for authenticated user session.
 
     Returned after successful login or registration.
-
-    Attributes:
-        user: User information.
-        access_token: JWT access token for authentication.
     """
 
-    user: UserRead
-    access_token: str
+    user: UserRead = Field(description="Authenticated user information.")
+    access_token: str = Field(description="JWT access token for authentication.")
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, object]:
+        return {
+            "user": UserRead.openapi_example(),
+            "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.payload",
+        }
 
 
-class UserToken(BaseModel):
-    """OAuth2-compatible token response.
+class UserTokenRequest(OpenAPIDocMixin, BaseModel):
+    """Documentation-only schema for the OAuth2 password form body."""
 
-    Attributes:
-        token_type: Always 'bearer' for OAuth2.
-        access_token: JWT access token.
-    """
+    username: EmailStr = Field(description="User email address.")
+    password: str = Field(description="User password.")
 
-    token_type: Literal["bearer"] = "bearer"
-    access_token: str
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "username": "customer@example.com",
+            "password": "strong-password-123",
+        }
+
+    @classmethod
+    def openapi_request_body(cls) -> dict[str, object]:
+        return {
+            "required": True,
+            "content": {
+                "application/x-www-form-urlencoded": {
+                    "example": cls.openapi_example()
+                }
+            },
+        }
+
+
+class UserToken(OpenAPIDocMixin, BaseModel):
+    """OAuth2-compatible token response."""
+
+    token_type: Literal["bearer"] = Field(
+        default="bearer",
+        description="OAuth2 token type.",
+    )
+    access_token: str = Field(description="JWT access token.")
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "token_type": "bearer",
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.payload",
+        }
 
 
 class UserUpdate(BaseSQLModel):
     """Schema for updating user profile.
 
     All fields are optional to allow partial updates.
-
-    Attributes:
-        first_name: Updated first name.
-        last_name: Updated last name.
     """
 
-    first_name: str | None = Field(default=None, max_length=50)
-    last_name: str | None = Field(default=None, max_length=50)
+    first_name: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Updated first name.",
+    )
+    last_name: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Updated last name.",
+    )
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "firstName": "Grace",
+            "lastName": "Hopper",
+        }
 
 
 class GoogleLogin(BaseSQLModel):
-    """Schema for Google OAuth login URL.
+    """Schema for Google OAuth login URL."""
 
-    Attributes:
-        url: Google OAuth authorization URL.
-    """
-
-    url: str = (
-        f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={settings.google_client_id}&redirect_uri={settings.google_redirect_url}&scope=openid%20profile%20email&access_type=offline"
+    url: str = Field(
+        default=(
+            f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={settings.google_client_id}&redirect_uri={settings.google_redirect_url}&scope=openid%20profile%20email&access_type=offline"
+        ),
+        description="Google OAuth authorization URL.",
     )
 
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {"url": cls().url}
 
-class GoogleAuth(BaseModel):
+
+class GoogleAuth(OpenAPIDocMixin, BaseModel):
     """Schema for Google OAuth user information.
 
     Contains user data received from Google OAuth.
-
-    Attributes:
-        id: Google user ID.
-        email: User's email from Google.
-        given_name: User's first name from Google.
-        family_name: User's last name from Google.
     """
 
-    id: str
-    email: EmailStr
-    given_name: str
-    family_name: str
+    id: str = Field(description="Google user identifier.")
+    email: EmailStr = Field(description="User email returned by Google OAuth.")
+    given_name: str = Field(description="User first name returned by Google OAuth.")
+    family_name: str = Field(description="User last name returned by Google OAuth.")
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "id": "google-oauth-subject-id",
+            "email": "customer@example.com",
+            "given_name": "Ada",
+            "family_name": "Lovelace",
+        }
 
 
 from app.models.order import Order

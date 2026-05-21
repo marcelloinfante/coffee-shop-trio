@@ -12,15 +12,17 @@ class ProductVariationLink(BaseSQLModel, table=True):
     """Link table for Product-Variation many-to-many relationship.
 
     Associates products with their available variations.
-
-    Attributes:
-        product_id: ID of the product.
-        variation_id: ID of the variation.
     """
 
     product_id: UUID | None = Field(
-        default=None, foreign_key="product.id", primary_key=True
+        default=None,
+        foreign_key="product.id",
+        primary_key=True,
+        description="ID of the product.",
     )
     variation_id: UUID | None = Field(
-        default=None, foreign_key="variation.id", primary_key=True
+        default=None,
+        foreign_key="variation.id",
+        primary_key=True,
+        description="ID of the variation.",
     )

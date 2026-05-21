@@ -14,31 +14,24 @@ from app.models.product_variation_link import ProductVariationLink
 
 
 class ProductBase(BaseSQLModel):
-    """Base product model with common product fields.
+    """Base product model with common product fields."""
 
-    Attributes:
-        name: Product name (e.g., 'Latte', 'Espresso').
-        base_price: Base price before variations.
-    """
-
-    name: str
-    base_price: float
+    name: str = Field(description="Product name, for example Latte or Espresso.")
+    base_price: float = Field(description="Base price before variations.")
 
 
 class Product(ProductBase, table=True):
     """Product database model.
 
     Represents a menu item that can be ordered with different variations.
-
-    Attributes:
-        id: Unique product identifier (UUID).
-        variations: Available variations for this product (sizes, flavors, etc.).
-        order_items: Order items that include this product.
-        created_at: Timestamp when product was created.
-        updated_at: Timestamp when product was last updated.
     """
 
-    id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
+    id: UUID | None = Field(
+        default_factory=uuid4,
+        primary_key=True,
+        unique=True,
+        description="Unique product identifier.",
+    )
 
     variations: list["Variation"] = Relationship(
         back_populates="products",
@@ -52,6 +45,7 @@ class Product(ProductBase, table=True):
 
     created_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the product was created.",
         sa_column=Column(
             DateTime(timezone=True), server_default=func.now(), nullable=True
         ),
@@ -59,6 +53,7 @@ class Product(ProductBase, table=True):
 
     updated_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the product was last updated.",
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -69,19 +64,33 @@ class Product(ProductBase, table=True):
 
 
 class ProductRead(ProductBase):
-    """Schema for reading product data (API responses).
+    """Schema for reading product data (API responses)."""
 
-    Attributes:
-        id: Product unique identifier.
-    """
+    id: UUID = Field(description="Unique product identifier.")
 
-    id: UUID
+    @classmethod
+    def openapi_example(cls) -> dict[str, str | float]:
+        return {
+            "id": "11111111-1111-1111-1111-111111111111",
+            "name": "Latte",
+            "basePrice": 4.5,
+        }
 
 
 class ProductMenuRead(ProductRead):
     """Schema for reading menu product data with available variations."""
 
-    variations: list["VariationRead"] = []
+    variations: list["VariationRead"] = Field(
+        default=[],
+        description="Available variations for this product.",
+    )
+
+    @classmethod
+    def openapi_example(cls) -> dict[str, object]:
+        return {
+            **ProductRead.openapi_example(),
+            "variations": [VariationRead.openapi_example()],
+        }
 
 
 from app.models.variation import Variation, VariationRead

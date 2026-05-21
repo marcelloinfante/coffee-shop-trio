@@ -15,51 +15,56 @@ from app.models.base import BaseSQLModel
 
 
 class OrderItemBase(BaseSQLModel):
-    """Base order item model with common order item fields.
+    """Base order item model with common order item fields."""
 
-    Attributes:
-        price: Price of this specific item (product base price + variation).
-    """
-
-    price: float
+    price: float = Field(
+        description="Price of this specific item (product base price plus variation)."
+    )
 
 
 class OrderItem(OrderItemBase, table=True):
     """Order item database model.
 
     Represents a single item in an order with its product, variation, and price.
-
-    Attributes:
-        id: Unique order item identifier (UUID).
-        order_id: ID of the order this item belongs to.
-        order: The order this item belongs to.
-        product_id: ID of the product.
-        product: The product being ordered.
-        variation_id: ID of the variation selected.
-        variation: The variation selected for this product.
-        created_at: Timestamp when order item was created.
-        updated_at: Timestamp when order item was last updated.
     """
 
-    id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
+    id: UUID | None = Field(
+        default_factory=uuid4,
+        primary_key=True,
+        unique=True,
+        description="Unique order item identifier.",
+    )
 
-    order_id: UUID | None = Field(default=None, foreign_key="order.id")
+    order_id: UUID | None = Field(
+        default=None,
+        foreign_key="order.id",
+        description="ID of the order this item belongs to.",
+    )
     order: Optional["Order"] = Relationship(
         back_populates="items", sa_relationship_kwargs={"lazy": "selectin"}
     )
 
-    product_id: UUID | None = Field(default=None, foreign_key="product.id")
+    product_id: UUID | None = Field(
+        default=None,
+        foreign_key="product.id",
+        description="ID of the product being ordered.",
+    )
     product: Optional["Product"] = Relationship(
         back_populates="order_items", sa_relationship_kwargs={"lazy": "selectin"}
     )
 
-    variation_id: UUID | None = Field(default=None, foreign_key="variation.id")
+    variation_id: UUID | None = Field(
+        default=None,
+        foreign_key="variation.id",
+        description="ID of the selected variation.",
+    )
     variation: Optional["Variation"] = Relationship(
         back_populates="order_items", sa_relationship_kwargs={"lazy": "selectin"}
     )
 
     created_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the order item was created.",
         sa_column=Column(
             DateTime(timezone=True), server_default=func.now(), nullable=True
         ),
@@ -67,6 +72,7 @@ class OrderItem(OrderItemBase, table=True):
 
     updated_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the order item was last updated.",
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -77,27 +83,32 @@ class OrderItem(OrderItemBase, table=True):
 
 
 class OrderItemIn(BaseSQLModel):
-    """Schema for creating a new order item.
+    """Schema for creating a new order item."""
 
-    Attributes:
-        product_id: ID of the product to order.
-        variation_id: ID of the variation to apply.
-    """
+    product_id: UUID = Field(description="ID of the product to order.")
+    variation_id: UUID = Field(description="ID of the variation to apply.")
 
-    product_id: UUID
-    variation_id: UUID
+    @classmethod
+    def openapi_example(cls) -> dict[str, str]:
+        return {
+            "productId": "11111111-1111-1111-1111-111111111111",
+            "variationId": "22222222-2222-2222-2222-222222222222",
+        }
 
 
 class OrderItemRead(OrderItemBase):
-    """Schema for reading order item data (API responses).
+    """Schema for reading order item data (API responses)."""
 
-    Attributes:
-        product: Product information.
-        variation: Variation information.
-    """
+    product: "ProductRead" = Field(description="Product information.")
+    variation: "VariationRead" = Field(description="Variation information.")
 
-    product: "ProductRead"
-    variation: "VariationRead"
+    @classmethod
+    def openapi_example(cls) -> dict[str, object]:
+        return {
+            "price": 5.75,
+            "product": ProductRead.openapi_example(),
+            "variation": VariationRead.openapi_example(),
+        }
 
 
 from app.models.order import Order

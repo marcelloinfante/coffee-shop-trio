@@ -15,31 +15,28 @@ from app.models.product_variation_link import ProductVariationLink
 
 
 class VariationBase(BaseSQLModel):
-    """Base variation model with common variation fields.
+    """Base variation model with common variation fields."""
 
-    Attributes:
-        name: Variation name (e.g., 'Large', 'Vanilla', 'Extra Shot').
-        price_change: Price adjustment for this variation (can be negative).
-    """
-
-    name: str
-    price_change: float
+    name: str = Field(
+        description="Variation name, for example Large, Vanilla, or Extra Shot."
+    )
+    price_change: float = Field(
+        description="Price adjustment for this variation, which may be negative."
+    )
 
 
 class Variation(VariationBase, table=True):
     """Variation database model.
 
     Represents a customization option that can be applied to products.
-
-    Attributes:
-        id: Unique variation identifier (UUID).
-        products: Products that offer this variation.
-        order_items: Order items that use this variation.
-        created_at: Timestamp when variation was created.
-        updated_at: Timestamp when variation was last updated.
     """
 
-    id: UUID | None = Field(default_factory=uuid4, primary_key=True, unique=True)
+    id: UUID | None = Field(
+        default_factory=uuid4,
+        primary_key=True,
+        unique=True,
+        description="Unique variation identifier.",
+    )
 
     products: list["Product"] = Relationship(
         back_populates="variations",
@@ -53,6 +50,7 @@ class Variation(VariationBase, table=True):
 
     created_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the variation was created.",
         sa_column=Column(
             DateTime(timezone=True), server_default=func.now(), nullable=True
         ),
@@ -60,6 +58,7 @@ class Variation(VariationBase, table=True):
 
     updated_at: datetime | None = Field(
         default=None,
+        description="Timestamp when the variation was last updated.",
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -70,13 +69,17 @@ class Variation(VariationBase, table=True):
 
 
 class VariationRead(VariationBase):
-    """Schema for reading variation data (API responses).
+    """Schema for reading variation data (API responses)."""
 
-    Attributes:
-        id: Variation unique identifier.
-    """
+    id: UUID = Field(description="Unique variation identifier.")
 
-    id: UUID
+    @classmethod
+    def openapi_example(cls) -> dict[str, str | float]:
+        return {
+            "id": "22222222-2222-2222-2222-222222222222",
+            "name": "Large",
+            "priceChange": 1.25,
+        }
 
 
 from app.models.product import Product
