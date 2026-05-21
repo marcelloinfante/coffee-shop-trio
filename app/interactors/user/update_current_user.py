@@ -2,6 +2,9 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.models.user import User, UserUpdate
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class UpdateCurrentUser:
@@ -29,6 +32,11 @@ class UpdateCurrentUser:
         """
         user_data = user.model_dump(exclude_unset=True)
 
+        logger.info(
+            "Updating user id=%s: fields=%s",
+            current_user.id,
+            list(user_data.keys()),
+        )
         for key, value in user_data.items():
             setattr(current_user, key, value)
 
@@ -36,4 +44,5 @@ class UpdateCurrentUser:
         await session.commit()
         await session.refresh(current_user)
 
+        logger.info("User id=%s updated successfully", current_user.id)
         return current_user

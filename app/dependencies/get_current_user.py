@@ -17,6 +17,9 @@ from app.models.user import User, RoleEnum
 
 from app.dependencies.get_session import get_session
 from app.utils.decode_access_token import decode_access_token
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
@@ -76,15 +79,20 @@ class GetCurrentUser:
             user = await session.get(User, UUID(user_id))
 
         except (JWTError, ValueError, TypeError):
+            logger.warning("JWT validation failed: invalid or malformed token")
             raise credentials_exception
 
         if user is None:
+            logger.warning("JWT references unknown user id=%s", user_id)
             raise credentials_exception
 
         if self.role is RoleEnum.MANAGER:
             token_role = payload.get("role")
 
             if token_role != "manager" or user.role is not RoleEnum.MANAGER:
+                logger.warning(
+                    "Forbidden: user id=%s lacks manager role", user.id
+                )
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Manager access required",

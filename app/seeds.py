@@ -11,7 +11,11 @@ from app.db import engine
 from app.models.user import User, RoleEnum
 from app.models.product import Product
 from app.models.variation import Variation
+from app.logger import get_logger, setup_logging
 from app.utils.encrypt_password import encrypt_password
+
+setup_logging()
+logger = get_logger(__name__)
 
 
 async def seed():
@@ -26,6 +30,8 @@ async def seed():
     This function should be run once during initial setup or testing.
     """
     async with AsyncSession(engine) as session:
+        logger.info("Starting database seed")
+
         # Create user
         user = User(
             email="test@test.com",
@@ -35,6 +41,7 @@ async def seed():
             role=RoleEnum.MANAGER,
         )
         session.add(user)
+        logger.debug("Created user: %s", user.email)
 
         # Create Latte and its variations
         latte = Product(name="Latte", base_price=4.00)
@@ -50,6 +57,7 @@ async def seed():
         session.add(hazelnut)
 
         latte.variations.extend([pumpkin_spice, vanilla, hazelnut])
+        logger.debug("Created product: %s", latte.name)
 
         # Create Espresso and its variations
         espresso = Product(name="Espresso", base_price=2.50)
@@ -62,6 +70,7 @@ async def seed():
         session.add(double_shot)
 
         espresso.variations.extend([single_shot, double_shot])
+        logger.debug("Created product: %s", espresso.name)
 
         # Create Macchiato and its variations
         macchiato = Product(name="Macchiato", base_price=4.00)
@@ -72,6 +81,7 @@ async def seed():
 
         # Reuse vanilla variation for Macchiato
         macchiato.variations.extend([caramel, vanilla])
+        logger.debug("Created product: %s", macchiato.name)
 
         # Create Iced Coffee and its variations
         iced_coffee = Product(name="Iced Coffee", base_price=3.50)
@@ -87,6 +97,7 @@ async def seed():
         session.add(extra_ice)
 
         iced_coffee.variations.extend([regular, sweetened, extra_ice])
+        logger.debug("Created product: %s", iced_coffee.name)
 
         # Create Donuts and its variations
         donuts = Product(name="Donuts", base_price=2.00)
@@ -102,9 +113,11 @@ async def seed():
         session.add(boston_cream)
 
         donuts.variations.extend([glazed, jelly, boston_cream])
+        logger.debug("Created product: %s", donuts.name)
 
         # Commit all the product-variation links
         await session.commit()
+        logger.info("Database seed completed successfully")
 
 
 asyncio.run(seed())

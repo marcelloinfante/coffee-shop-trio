@@ -9,6 +9,9 @@ from app.config import settings
 
 from app.utils.create_access_token import create_access_token
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AuthGoogle:
@@ -42,10 +45,12 @@ class AuthGoogle:
             "redirect_uri": settings.google_redirect_url,
             "grant_type": "authorization_code",
         }
+        logger.info("Starting Google OAuth flow")
         async with httpx.AsyncClient() as client:
             response = await client.post(token_url, data=data)
 
             if response.status_code != 200:
+                logger.error("Failed to fetch access token from Google: status=%s", response.status_code)
                 raise Exception("Failed to fetch access token from Google")
 
             access_token = response.json().get("access_token")
@@ -55,6 +60,7 @@ class AuthGoogle:
             )
 
             if user_info.status_code != 200:
+                logger.error("Failed to fetch user info from Google: status=%s", user_info.status_code)
                 raise Exception("Failed to fetch user info from Google")
 
             user_google = GoogleAuth.model_validate(user_info.json())
@@ -65,6 +71,7 @@ class AuthGoogle:
         user = results.one_or_none()
 
         if not user:
+            logger.info("Creating new user via Google OAuth: email=%s", user_google.email)
             user = User(
                 email=user_google.email,
                 first_name=user_google.given_name,
@@ -75,6 +82,8 @@ class AuthGoogle:
             session.add(user)
             await session.commit()
             await session.refresh(user)
+        else:
+            logger.info("Existing user id=%s authenticated via Google OAuth", user.id)
 
         access_token = create_access_token(user)
 

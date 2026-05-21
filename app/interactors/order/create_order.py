@@ -12,6 +12,9 @@ from app.models.variation import Variation
 from app.models.order_item import OrderItem
 
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class CreateOrder:
@@ -88,26 +91,36 @@ class CreateOrder:
         payment_url = "https://challenge.trio.dev/api/v1/payment"
         payment_payload = {"value": total_price}
 
+        logger.info(
+            "Requesting payment for user id=%s, total=%.2f",
+            current_user.id,
+            total_price,
+        )
         try:
             payment_response = await httpx_client.post(
                 payment_url, json=payment_payload
             )
 
-            print("=" * 60)
-            print("PAYMENT SERVICE RESPONSE")
-            print("=" * 60)
-            print(f"Status Code: {payment_response.status_code}")
-            print(f"Response Body: {payment_response.text}")
-            print("=" * 60)
+            logger.info(
+                "Payment service response: status=%s",
+                payment_response.status_code,
+            )
+            logger.debug("Payment service body: %s", payment_response.text)
 
             if payment_response.status_code != 200:
+                logger.warning(
+                    "Payment failed for user id=%s: status=%s body=%s",
+                    current_user.id,
+                    payment_response.status_code,
+                    payment_response.text,
+                )
                 raise HTTPException(
                     status_code=status.HTTP_402_PAYMENT_REQUIRED,
                     detail=f"Payment failed: {payment_response.text}",
                 )
 
         except httpx.RequestError as e:
-            print(f"Payment service error: {str(e)}")
+            logger.error("Payment service unavailable: %s", str(e))
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=f"Payment service unavailable: {str(e)}",
@@ -129,4 +142,11 @@ class CreateOrder:
         await session.commit()
         await session.refresh(order)
 
+        logger.info(
+            "Order id=%s created for user id=%s with %d item(s), total=%.2f",
+            order.id,
+            current_user.id,
+            len(order_items_data),
+            total_price,
+        )
         return order

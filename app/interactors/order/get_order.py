@@ -9,6 +9,9 @@ from app.models.user import User
 from app.models.order import Order
 
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class GetOrder:
@@ -45,9 +48,13 @@ class GetOrder:
         order = result.first()
 
         if not order:
+            logger.warning(
+                "Order id=%s not found for user id=%s", order_id, current_user.id
+            )
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Order with id {order_id} not found",
             )
 
+        logger.debug("Order id=%s fetched for user id=%s", order.id, current_user.id)
         return order

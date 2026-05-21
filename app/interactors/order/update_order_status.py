@@ -12,6 +12,9 @@ from app.models.order import Order, OrderUpdate
 from app.models.status import get_status
 
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class UpdateOrderStatus:
@@ -56,6 +59,9 @@ class UpdateOrderStatus:
         order = result.first()
 
         if not order:
+            logger.warning(
+                "Order id=%s not found for user id=%s", order_id, current_user.id
+            )
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Order with id {order_id} not found",
@@ -64,11 +70,22 @@ class UpdateOrderStatus:
         order_status = get_status(order.status)
 
         if not order_status.validate_next_status(order_update.status):
+            logger.warning(
+                "Invalid status transition for order id=%s: %s -> %s",
+                order_id,
+                order.status,
+                order_update.status,
+            )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status transition from {order.status} to {order_update.status}",
             )
 
+        logger.info(
+            "Sending notification for order id=%s, status=%s",
+            order_id,
+            order.status.value,
+        )
         try:
             response = await httpx_client.post(
                 "https://challenge.trio.dev/api/v1/notification",
@@ -76,20 +93,30 @@ class UpdateOrderStatus:
             )
             response.raise_for_status()
 
-            print(f"Notification Response:")
-            print(f"  Status Code: {response.status_code}")
-            print(f"  Headers: {dict(response.headers)}")
-            print(f"  Body: {response.text}")
+            logger.info("Notification sent: status=%s", response.status_code)
+            logger.debug(
+                "Notification response headers=%s body=%s",
+                dict(response.headers),
+                response.text,
+            )
         except Exception:
+            logger.error("Failed to send notification for order id=%s", order_id)
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=f"Failed to send notification",
             )
 
+        prev_status = order.status
         order.status = order_update.status
 
         session.add(order)
         await session.commit()
         await session.refresh(order)
 
+        logger.info(
+            "Order id=%s status updated: %s -> %s",
+            order.id,
+            prev_status,
+            order.status,
+        )
         return order

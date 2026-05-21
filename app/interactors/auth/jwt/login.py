@@ -9,6 +9,9 @@ from app.models.user import User, UserSession, UserLogin
 
 from app.utils.create_access_token import create_access_token
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class Login:
@@ -33,15 +36,19 @@ class Login:
         Raises:
             HTTPException: If credentials are incorrect (401).
         """
+        email = user.email
+        logger.info("Login attempt for email=%s", email)
         user = await cls._authenticate_user(user, session)
 
         if not user:
+            logger.warning("Login failed: invalid credentials for email=%s", email)
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Incorrect username or password",
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
+        logger.info("User id=%s logged in successfully", user.id)
         access_token = create_access_token(user)
 
         return UserSession(user=user, access_token=access_token)

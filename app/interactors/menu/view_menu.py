@@ -4,6 +4,9 @@ from sqlalchemy.orm import selectinload
 
 from app.models.product import Product
 from app.decorators.handle_http_exception import handle_http_exception
+from app.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class ViewMenu:
@@ -28,4 +31,5 @@ class ViewMenu:
         result = await session.exec(stmt)
         products = result.all()
 
+        logger.debug("Menu fetched: %d products returned", len(products))
         return products
