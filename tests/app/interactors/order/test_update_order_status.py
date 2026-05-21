@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 
 from unittest.mock import AsyncMock, Mock
@@ -62,6 +64,26 @@ async def test_update_order_status_with_invalid_transition(session: AsyncSession
 
     assert exc_info.value.status_code == 400
     assert exc_info.value.detail == "Invalid status transition from Waiting to Ready"
+    httpx_client.post.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_update_order_status_when_order_is_missing(session: AsyncSession):
+    manager = await UserFactory(role=RoleEnum.MANAGER).create(session)
+    missing_order_id = uuid4()
+    httpx_client = AsyncMock()
+
+    with pytest.raises(HTTPException) as exc_info:
+        await UpdateOrderStatus.call(
+            missing_order_id,
+            OrderUpdate(status=StatusEnum.PREPARATION),
+            session,
+            manager,
+            httpx_client,
+        )
+
+    assert exc_info.value.status_code == 404
+    assert exc_info.value.detail == f"Order with id {missing_order_id} not found"
     httpx_client.post.assert_not_awaited()
 
 

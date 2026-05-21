@@ -112,6 +112,30 @@ async def test_create_order_with_variation_not_available_for_product(
 
 
 @pytest.mark.asyncio
+async def test_create_order_without_variation(session: AsyncSession):
+    user = await UserFactory().create(session)
+    product = await ProductFactory().create(session)
+
+    with pytest.raises(HTTPException) as exc_info:
+        await CreateOrder.call(
+            OrderIn(
+                items=[
+                    OrderItemIn(
+                        product_id=product.id,
+                        variation_id=user.id,
+                    ),
+                ]
+            ),
+            session,
+            user,
+            AsyncMock(),
+        )
+
+    assert exc_info.value.status_code == 404
+    assert exc_info.value.detail == f"Variation with id {user.id} not found"
+
+
+@pytest.mark.asyncio
 async def test_create_order_when_payment_fails(session: AsyncSession):
     user = await UserFactory().create(session)
     product = await ProductFactory(base_price=10.0).create(session)
