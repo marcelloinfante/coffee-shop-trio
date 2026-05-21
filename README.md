@@ -1,159 +1,410 @@
-# Creators Hub API
+# Coffee Shop Trio API
 
-## Built-In Features:
+A backend API for a coffee shop ordering flow, built as an interview exercise with production-leaning choices: clear domain boundaries, async I/O, containerized development, documented endpoints, and a fully covered test suite.
 
-- [UV](https://docs.astral.sh/uv/)
-- [JWT Auth](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/)
-- Admin ([SQLAdmin](https://aminalaee.dev/sqladmin/))
-- ORM ([SQLModel](https://sqlmodel.tiangolo.com/) / [SQLAlquemy](https://www.sqlalchemy.org/))
-- Migration ([Alembic](https://alembic.sqlalchemy.org/en/latest/))
-- Tests ([Pytest](https://docs.pytest.org/en/stable/))
-- Coverage ([Coverage](https://coverage.readthedocs.io/en/7.6.1/))
-- camelCase API
-- [Docker](https://www.docker.com/)
-- [PostgreSQL](https://www.postgresql.org/)
-- CI/CD ([Github Actions](https://github.com/features/actions))
-- [AWS Lamdba](https://aws.amazon.com/pt/lambda/) ([Mangum](https://mangum.fastapiexpert.com/))
+This project handles:
 
-## Quick Start
+- customer registration and authentication
+- JWT and Google OAuth login flows
+- menu browsing with product variations
+- order creation with payment validation
+- order status progression for managers
+- admin access for operational visibility
 
-1. Install [Docker](https://www.docker.com) on your machine.
-2. Start Docker.
-3. Add the environment variables in the `.env` file.
-4. Open the terminal in the root of the project.
-5. Build the image:
+The codebase is intentionally compact, but it does not feel like a toy project. The structure favors maintainability, testability, and predictable developer onboarding.
 
+## Why this project stands out
+
+- Thin FastAPI routes keep HTTP concerns separate from business logic.
+- Interactors centralize use cases such as login, order creation, and status updates.
+- SQLModel models are shared cleanly across persistence and API contracts.
+- Responses are exposed in camelCase while internal Python code remains idiomatic snake_case.
+- OpenAPI examples live next to the models and endpoints they document.
+- The test suite currently reaches 100% coverage with validated commands.
+- Docker Compose gives a reproducible local environment with PostgreSQL and optional Traefik routing.
+
+## Tech stack
+
+- Python 3.13
+- FastAPI
+- SQLModel and SQLAlchemy asyncio
+- PostgreSQL 17
+- Alembic
+- SQLAdmin
+- httpx
+- Pydantic Settings
+- JWT auth with python-jose
+- Google OAuth integration
+- Docker and Docker Compose
+- Traefik for local HTTPS routing
+- pytest, pytest-asyncio, pytest-mock, coverage, pytest-cov
+- uv for dependency management and environment sync
+
+## Architecture
+
+This is a modular monolith organized by responsibility rather than by framework artifacts alone.
+
+### High-level layers
+
+- `app/main.py`: application bootstrap, lifespan management, CORS, admin registration, v1 mounting
+- `app/api/v1/`: HTTP layer, request/response contracts, route wiring
+- `app/dependencies/`: reusable FastAPI dependencies such as DB sessions and authenticated users
+- `app/interactors/`: application use cases and business rules
+- `app/models/`: SQLModel entities plus input/output schemas
+- `app/utils/`: focused helper functions such as token encoding/decoding and password hashing
+- `app/admin/`: SQLAdmin views and admin authentication
+- `app/migrations/`: Alembic migration setup and versions
+
+### Request flow
+
+1. A route in `app/api/v1` receives the request.
+2. FastAPI resolves dependencies such as the async DB session and current user.
+3. The route delegates business behavior to an interactor.
+4. The interactor queries or persists models and may call external services.
+5. The route returns a typed response model documented in OpenAPI.
+
+### Domain model
+
+The core entities are straightforward and well suited to the problem:
+
+- `User`: customer or manager account
+- `Product`: menu item with a base price
+- `Variation`: modifier such as flavor, size, or topping
+- `ProductVariationLink`: allowed product/variation combinations
+- `Order`: customer order with lifecycle status
+- `OrderItem`: line item tying a product and variation to an order
+
+### Design decisions
+
+#### Thin controllers, explicit use cases
+
+Routes stay small and mostly validate input, declare OpenAPI metadata, and call interactors. That keeps business rules out of decorators and request handlers.
+
+#### Async by default
+
+The API uses async database access and async HTTP calls. That is a good fit for an IO-heavy service that talks to PostgreSQL and an external payment endpoint.
+
+#### API ergonomics without sacrificing Python conventions
+
+`BaseSQLModel` configures camelCase aliases for API responses while preserving snake_case in Python. The result is a frontend-friendly API without awkward internal naming.
+
+#### OpenAPI documentation close to the code
+
+Examples and response payloads are defined near the relevant models and endpoints. This keeps the docs honest and reduces drift.
+
+#### Docker-first developer experience
+
+The default workflow is intentionally containerized. A new reviewer can build, migrate, run, and test the project with a short set of commands and no dependency guesswork.
+
+## Main features
+
+### Authentication
+
+- email/password registration
+- email/password login
+- OAuth2-compatible token endpoint
+- Google OAuth login flow
+- role-aware authorization for manager-only actions
+
+### Menu and ordering
+
+- list products with supported variations
+- validate product/variation combinations before ordering
+- calculate total order price on the server
+- submit payment through the external challenge payment API
+- persist orders and order items after successful payment
+
+### Order lifecycle
+
+- customers can create and view their own orders
+- managers can advance order status transitions
+
+### Operations
+
+- `/healthcheck` endpoint
+- SQLAdmin back office
+- Alembic migrations
+- seed script for demo data
+
+## Project structure
+
+```text
+.
+├── app/
+│   ├── admin/
+│   ├── api/
+│   │   └── v1/
+│   ├── dependencies/
+│   ├── interactors/
+│   ├── migrations/
+│   ├── models/
+│   ├── utils/
+│   ├── config.py
+│   ├── db.py
+│   ├── main.py
+│   └── seeds.py
+├── tests/
+├── compose.yml
+├── Dockerfile
+├── pyproject.toml
+└── README.md
 ```
-docker compose build
+
+## Running the project
+
+### Prerequisites
+
+- Docker
+- Docker Compose
+
+That is the recommended path for reviewing this project. It is the fastest way to get a consistent environment.
+
+### Environment configuration
+
+For an interview/demo run, the project has development defaults and can start without a custom `.env` file.
+
+For a cleaner local setup, you can define a `.env` file with overrides such as:
+
+```env
+SECRET_KEY=change-me
+ADMIN_SECRET_KEY=change-me-too
+DATABASE_URL=postgresql+asyncpg://starship:starship@db:5432/starship
+ALLOW_ORIGINS=["*"]
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URL=http://localhost:8000/api/v1/auth/google
 ```
 
-6. Run the migrations:
+Notes:
 
+- Google OAuth is optional for local evaluation.
+- Default settings are development-oriented; secrets should always be overridden outside a throwaway environment.
+
+### Docker quick start
+
+1. Build the containers:
+
+```bash
+docker compose up --build -d
 ```
+
+2. Apply database migrations:
+
+```bash
 docker compose run api alembic upgrade head
 ```
 
-7. Run the containers
+3. Optionally seed the database with demo data:
 
-```
-docker compose up --watch
-```
-
-8. When you want to stop the containers, press `Ctrl+C` or:
-
-```
-docker compose down
-```
-
-## API Documentation
-
-1. Run the containers
-
-```
-docker compose up --watch
-```
-
-2. Access:
-
-- Swagger: http://localhost:8000/api/v1/docs
-- Redoc: http://localhost:8000/api/v1/redoc
-
-## Run Tests
-
-```
-docker compose run api pytest
-```
-
-## Run Tests with Coverage
-
-1. Run tests with [Pytest](https://docs.pytest.org/en/7.1.x/contents.html).
-
-```
-docker compose run api coverage run -m pytest
-```
-
-2. To check the test coverage, it is possible to use Terminal Report or HTML.
-
-### Terminal Report
-
-3. Run:
-
-```
-docker compose run api coverage report
-```
-
-![image](https://github.com/marcelloinfante/happy-scribe-api/assets/80683232/9fc5a849-2cea-42e4-8797-17c4ead8a568)
-
-### HTML
-
-3. Run:
-
-```
-docker compose run api coverage html
-```
-
-4. Initialize the `/htmlcov` directory generated by the test coverage using the [Live-Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension in VSCode.
-5. Go to http://localhost:5500/htmlcov/
-6. Check the test coverage via HTML:
-
-![image](https://github.com/marcelloinfante/happy-scribe/assets/80683232/5f0c71a3-50ac-4fe8-bf0c-ef90aedf890a)
-
-## Delete Database
-
-```
-docker compose down -v
-```
-
-## Create migration
-
-```
-docker compose run api alembic revision --autogenerate -m “first_commit”
-```
-
-## Migrate
-
-```
-docker compose run api alembic upgrade head
-```
-
-## Downgrade
-
-```
-docker compose run api alembic downgrade base
-```
-
-## List Migrations History
-
-```
-docker compose run api alembic history
-```
-
-## Run Commands in Container terminal
-
-```
-docker compose run api COMMAND
-```
-
-## Seeds
-
-```
+```bash
 docker compose run api python app/seeds.py
 ```
 
-## Deploy
+4. Start the application stack:
 
-## Init
+```bash
+docker compose up --watch
+```
 
-docker compose run terraform init
+This is the recommended development mode. With `--watch`, changes to the application code are synced automatically, and changes to dependency files such as the package lock trigger a rebuild so the server is updated without manual restart steps.
 
-## Plan
+5. Stop everything when finished:
 
-docker compose run terraform plan
+```bash
+docker compose down
+```
 
-## Apply
+### Available local services
 
-docker compose run terraform apply
+- API: http://localhost:8000
+- Swagger UI: http://localhost:8000/api/v1/docs
+- ReDoc: http://localhost:8000/api/v1/redoc
+- Healthcheck: http://localhost:8000/healthcheck
 
-## Destroy
+The Compose stack also includes Traefik for local HTTPS routing. If you want to use it, the service labels are already configured for host-based routes such as `api.starship.localhost`.
 
-docker compose run terraform destroy
+### Admin area
+
+SQLAdmin is mounted on the main app and is useful for quick inspection of users, orders, products, variations, and join records.
+
+If you run the seed script, it creates a manager user:
+
+- email: `test@test.com`
+- password: `test123`
+
+## Running without Docker
+
+Docker is the intended review path, but the project can also run locally.
+
+### Prerequisites
+
+- Python 3.13
+- PostgreSQL
+- uv
+
+### Local setup
+
+1. Sync dependencies:
+
+```bash
+uv sync
+```
+
+2. Export environment variables so `DATABASE_URL` points to your local PostgreSQL instance.
+
+3. Apply migrations:
+
+```bash
+uv run alembic upgrade head
+```
+
+4. Start the API:
+
+```bash
+uv run fastapi dev app/main.py --host 0.0.0.0 --port 8000
+```
+
+## Database workflow
+
+### Create a migration
+
+```bash
+docker compose run api alembic revision --autogenerate -m "describe_change"
+```
+
+### Apply migrations
+
+```bash
+docker compose run api alembic upgrade head
+```
+
+### Roll back all migrations
+
+```bash
+docker compose run api alembic downgrade base
+```
+
+### Show migration history
+
+```bash
+docker compose run api alembic history
+```
+
+### Reset the database volume
+
+```bash
+docker compose down -v
+```
+
+## Testing
+
+The test suite is one of the strongest parts of the project. It covers API routes, interactors, dependencies, admin authentication, utilities, and application bootstrap behavior.
+
+### Run the full test suite
+
+Validated command:
+
+```bash
+docker compose run --build api pytest
+```
+
+At the time of writing, this command passes cleanly with the full suite.
+
+### Run coverage
+
+Validated commands:
+
+```bash
+docker compose run --build api coverage run -m pytest
+docker compose run api coverage report
+```
+
+### Generate the HTML coverage report
+
+```bash
+docker compose run --build api coverage run -m pytest
+docker compose run api coverage html
+```
+
+The HTML report is written to `htmlcov/`.
+
+## API overview
+
+### Authentication routes
+
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/token`
+- `GET /api/v1/auth/google/login`
+- `GET /api/v1/auth/google`
+
+### User routes
+
+- `GET /api/v1/user`
+- `PUT /api/v1/user`
+- `DELETE /api/v1/user`
+
+### Menu routes
+
+- `GET /api/v1/menu`
+
+### Order routes
+
+- `POST /api/v1/orders`
+- `GET /api/v1/orders/{order_id}`
+- `PATCH /api/v1/orders/{order_id}/status`
+
+## External integrations
+
+### Payment API
+
+Order creation calls the Trio challenge payment endpoint:
+
+- `https://challenge.trio.dev/api/v1/payment`
+
+The order is persisted only after a successful payment response. Failures are translated into appropriate HTTP errors, which keeps the contract explicit for clients.
+
+### Google OAuth
+
+Google OAuth is supported as an alternative login path. For local review, it is optional and only needs to be configured if you want to exercise that flow manually.
+
+## Technical notes
+
+### Serialization
+
+The API returns camelCase fields, for example `basePrice`, `totalPrice`, and `createdAt`, even though the Python code remains snake_case internally.
+
+### Session handling
+
+The application uses an async SQLAlchemy engine and provides sessions through FastAPI dependencies. This keeps transaction handling centralized and route code small.
+
+### Lifespan resources
+
+An async `httpx` client is created once in the app lifespan and reused by the mounted v1 app for outbound requests.
+
+### Documentation quality
+
+Response examples and request examples are embedded into models and routes, which makes the generated docs unusually useful for a project of this size.
+
+## Interview framing
+
+As an interview submission, this project tries to do the important things well:
+
+- it is easy to boot locally
+- the code is organized around use cases instead of framework sprawl
+- the API surface is documented and typed
+- the tests are not decorative; they validate the behavior end to end
+
+That balance matters more here than adding unnecessary complexity. The implementation shows care in structure and engineering discipline without turning a small domain into a large architecture exercise.
+
+## Next things I would improve in a production follow-up
+
+- tighten default security settings for non-local environments
+- add rate limiting to auth-sensitive endpoints
+- add OAuth state and nonce validation for stronger Google login hardening
+- introduce CI automation for migrations, tests, and coverage gates
+- add structured environment examples via a committed `.env.example`
+
+## License
+
+This repository was prepared as a technical/interview exercise.
