@@ -72,7 +72,9 @@ async def healthcheck():
 app.mount("/api/v1", v1)
 
 
-authentication_backend = AdminAuth(secret_key=settings.admin_secret_key)
+authentication_backend = AdminAuth(
+    secret_key=settings.admin_secret_key.get_secret_value()
+)
 
 admin = Admin(app, engine, authentication_backend=authentication_backend)
 

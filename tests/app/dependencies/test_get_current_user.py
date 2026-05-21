@@ -18,6 +18,9 @@ from tests.factories.user import UserFactory
 from app.config import settings
 
 
+JWT_SECRET = settings.secret_key.get_secret_value()
+
+
 @pytest.mark.asyncio
 async def test_get_current_user(session: AsyncSession):
     """Test successful authentication with a valid token."""
@@ -54,9 +57,7 @@ async def test_get_current_user_with_expired_token(session: AsyncSession):
 
     to_encode = {"sub": str(created_user.id), "exp": expire}
 
-    token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
-    )
+    token = jwt.encode(to_encode, JWT_SECRET, algorithm=settings.hash_algorithm)
 
     with pytest.raises(HTTPException) as exc_info:
         await GetCurrentUser()(session, token)
@@ -112,9 +113,7 @@ async def test_get_current_user_with_missing_sub_claim(session: AsyncSession):
     # Create token without 'sub' claim
     to_encode = {"exp": expire, "role": "customer"}
 
-    token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
-    )
+    token = jwt.encode(to_encode, JWT_SECRET, algorithm=settings.hash_algorithm)
 
     with pytest.raises(HTTPException) as exc_info:
         await GetCurrentUser()(session, token)
@@ -130,9 +129,7 @@ async def test_get_current_user_with_invalid_uuid_in_sub(session: AsyncSession):
     # Create token with invalid UUID
     to_encode = {"sub": "not-a-valid-uuid", "exp": expire}
 
-    token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
-    )
+    token = jwt.encode(to_encode, JWT_SECRET, algorithm=settings.hash_algorithm)
 
     with pytest.raises(HTTPException) as exc_info:
         await GetCurrentUser()(session, token)
@@ -182,9 +179,7 @@ async def test_get_current_user_manager_role_mismatch_in_token(session: AsyncSes
         "exp": expire,
     }
 
-    token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
-    )
+    token = jwt.encode(to_encode, JWT_SECRET, algorithm=settings.hash_algorithm)
 
     # Should fail because DB role is CUSTOMER, not MANAGER
     with pytest.raises(HTTPException) as exc_info:
@@ -206,9 +201,7 @@ async def test_get_current_user_manager_role_mismatch_in_db(session: AsyncSessio
         "exp": expire,
     }
 
-    token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
-    )
+    token = jwt.encode(to_encode, JWT_SECRET, algorithm=settings.hash_algorithm)
 
     # Should fail because token role is customer, not manager
     with pytest.raises(HTTPException) as exc_info:

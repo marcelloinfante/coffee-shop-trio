@@ -11,6 +11,9 @@ from app.models.user import RoleEnum
 from app.config import settings
 
 
+JWT_SECRET = settings.secret_key.get_secret_value()
+
+
 def test_decode_access_token_customer():
     """Test decoding a valid customer token."""
     mock_user = SimpleNamespace(
@@ -99,7 +102,7 @@ def test_decode_access_token_wrong_algorithm():
     # Create token with different algorithm
     expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)
     to_encode = {"sub": str(mock_user.id), "exp": expire, "role": mock_user.role}
-    wrong_algo_token = jwt.encode(to_encode, settings.secret_key, algorithm="HS512")
+    wrong_algo_token = jwt.encode(to_encode, JWT_SECRET, algorithm="HS512")
 
     with pytest.raises(JWTError):
         decode_access_token(wrong_algo_token)
@@ -115,7 +118,7 @@ def test_decode_expired_token():
     expire = datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=1)
     to_encode = {"sub": str(mock_user.id), "exp": expire, "role": mock_user.role}
     expired_token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
+        to_encode, JWT_SECRET, algorithm=settings.hash_algorithm
     )
 
     # Wait a moment to ensure it's expired
@@ -131,7 +134,7 @@ def test_decode_token_missing_fields():
     expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)
     to_encode = {"exp": expire, "role": RoleEnum.CUSTOMER}  # Missing 'sub'
     token_without_sub = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
+        to_encode, JWT_SECRET, algorithm=settings.hash_algorithm
     )
 
     # Should decode but won't have 'sub'

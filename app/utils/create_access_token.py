@@ -34,7 +34,9 @@ def create_access_token(
 
     to_encode = {"sub": str(user.id), "exp": expire, "role": user.role}
     access_token = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.hash_algorithm
+        to_encode,
+        settings.secret_key.get_secret_value(),
+        algorithm=settings.hash_algorithm,
     )
 
     return access_token

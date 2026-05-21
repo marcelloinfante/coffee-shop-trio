@@ -247,7 +247,7 @@ class GoogleLogin(BaseSQLModel):
 
     url: str = Field(
         default=(
-            f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={settings.google_client_id}&redirect_uri={settings.google_redirect_url}&scope=openid%20profile%20email&access_type=offline"
+            f"https://accounts.google.com/o/oauth2/auth?response_type=code&client_id={settings.google_client_id.get_secret_value()}&redirect_uri={settings.google_redirect_url}&scope=openid%20profile%20email&access_type=offline"
         ),
         description="Google OAuth authorization URL.",
     )

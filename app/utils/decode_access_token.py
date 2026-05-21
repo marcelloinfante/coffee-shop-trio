@@ -28,5 +28,7 @@ def decode_access_token(access_token: str) -> dict:
         >>> user_id = payload["sub"]
     """
     return jwt.decode(
-        access_token, settings.secret_key, algorithms=[settings.hash_algorithm]
+        access_token,
+        settings.secret_key.get_secret_value(),
+        algorithms=[settings.hash_algorithm],
     )
