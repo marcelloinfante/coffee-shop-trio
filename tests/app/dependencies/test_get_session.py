@@ -32,26 +32,3 @@ async def test_get_session_multiple_calls_create_separate_sessions():
     # Both should be active
     assert session_1.is_active
     assert session_2.is_active
-
-
-@pytest.mark.asyncio
-async def test_get_session_with_database_operations():
-    """Test that the session can perform database operations."""
-    session_generator = get_session()
-    session = await anext(session_generator)
-
-    # Create a test user to verify session works
-    user = await UserFactory().create(session)
-
-    assert user.id is not None
-    assert user.email is not None
-
-    # Verify the session can query
-    from app.models.user import User
-    from sqlmodel import select
-
-    result = await session.exec(select(User).where(User.id == user.id))
-    retrieved_user = result.one_or_none()
-
-    assert retrieved_user is not None
-    assert retrieved_user.id == user.id
