@@ -15,6 +15,7 @@ router = APIRouter(prefix="/user", tags=["user"])
 
 @router.get("", response_model=UserRead, status_code=200)
 async def get_current_user(current_user: User = Depends(GetCurrentUser())):
+    """Get the currently authenticated user's profile information"""
     return current_user
 
 
@@ -24,6 +25,7 @@ async def update_current_user(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(GetCurrentUser()),
 ):
+    """Update the currently authenticated user's profile information"""
     return await UpdateCurrentUser.call(user, session, current_user)
 
 
@@ -32,4 +34,5 @@ async def delete_current_user(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(GetCurrentUser()),
 ):
+    """Delete the currently authenticated user's account"""
     await DeleteCurrentUser.call(current_user, session)

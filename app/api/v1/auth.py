@@ -24,11 +24,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=UserSession)
 async def login(user: UserLogin, session: AsyncSession = Depends(get_session)):
+    """Authenticate a user with email and password, returning a session with access token"""
     return await Login.call(user, session)
 
 
 @router.post("/register", response_model=UserSession, status_code=201)
 async def register(user: UserRegister, session: AsyncSession = Depends(get_session)):
+    """Register a new user account and return a session with access token"""
     return await Register.call(user, session)
 
 
@@ -37,14 +39,17 @@ async def create_token(
     session: AsyncSession = Depends(get_session),
     form_data: OAuth2PasswordRequestForm = Depends(),
 ):
+    """OAuth2-compatible token endpoint for authentication"""
     return await CreateToken.call(form_data.username, form_data.password, session)
 
 
 @router.get("/google/login", response_model=GoogleLogin)
 async def login_google():
+    """Get Google OAuth login URL to initiate authentication flow"""
     return GoogleLogin()
 
 
 @router.get("/google", response_model=UserSession)
 async def auth_google(code: str, session: AsyncSession = Depends(get_session)):
+    """Complete Google OAuth authentication flow and return user session"""
     return await AuthGoogle.call(code, session)
