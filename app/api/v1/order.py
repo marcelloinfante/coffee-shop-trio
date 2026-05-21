@@ -1,3 +1,9 @@
+"""Order management API endpoints.
+
+Provides routes for creating orders, viewing order details,
+and updating order status (manager only).
+"""
+
 from uuid import UUID
 from fastapi import APIRouter, Request, Depends
 

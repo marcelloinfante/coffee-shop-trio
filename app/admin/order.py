@@ -1,9 +1,19 @@
+"""Admin panel view for Order model.
+
+Provides CRUD interface for managing orders in the admin panel.
+"""
+
 from sqladmin import ModelView
 
 from app.models.order import Order
 
 
 class OrderAdmin(ModelView, model=Order):
+    """Admin view for managing Order records.
+    
+    Provides interface for viewing and managing customer orders
+    in the SQLAdmin admin panel.
+    """
     icon = "fa-solid fa-shopping-cart"
 
     column_list = [

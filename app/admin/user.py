@@ -1,3 +1,8 @@
+"""Admin panel view for User model.
+
+Provides CRUD interface for managing users in the admin panel.
+"""
+
 from sqladmin import ModelView
 
 from app.models.user import User
@@ -6,6 +11,11 @@ from app.utils.encrypt_password import encrypt_password
 
 
 class UserAdmin(ModelView, model=User):
+    """Admin view for managing User records.
+    
+    Provides interface for viewing and managing user accounts
+    in the SQLAdmin admin panel.
+    """
     icon = "fa-solid fa-user"
 
     column_list = [

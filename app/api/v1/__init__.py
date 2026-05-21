@@ -1,3 +1,8 @@
+"""API v1 route initialization.
+
+Configures and combines all v1 API routes into a single FastAPI application.
+"""
+
 from fastapi import FastAPI
 
 from app.api.v1 import auth

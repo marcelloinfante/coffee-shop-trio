@@ -1,3 +1,9 @@
+"""Main FastAPI application module for the Coffee Shop Trio API.
+
+This module initializes the FastAPI application, configures middleware,
+sets up admin interface, and mounts API routes.
+"""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -22,6 +28,17 @@ from app.admin.product_variation_link import ProductVariationLinkAdmin
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Manage application lifespan events.
+    
+    Initializes resources on startup (HTTP client) and cleans them up
+    on shutdown to ensure proper resource management.
+    
+    Args:
+        app: The FastAPI application instance.
+        
+    Yields:
+        None: Control during application runtime.
+    """
     app.httpx_client = httpx.AsyncClient()
     yield
     await app.httpx_client.aclose()
@@ -40,6 +57,11 @@ app.add_middleware(
 
 @app.get("/healthcheck", status_code=200)
 async def healthcheck():
+    """Check if the application is running and healthy.
+    
+    Returns:
+        dict: A dictionary with the application status.
+    """
     return {"status": "ok"}
 
 

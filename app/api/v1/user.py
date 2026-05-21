@@ -1,3 +1,8 @@
+"""User profile management API endpoints.
+
+Provides routes for viewing, updating, and deleting user profiles.
+"""
+
 from fastapi import APIRouter, Depends
 
 from sqlmodel.ext.asyncio.session import AsyncSession

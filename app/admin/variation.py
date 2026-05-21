@@ -1,9 +1,19 @@
+"""Admin panel view for Variation model.
+
+Provides CRUD interface for managing product variations in the admin panel.
+"""
+
 from sqladmin import ModelView
 
 from app.models.variation import Variation
 
 
 class VariationAdmin(ModelView, model=Variation):
+    """Admin view for managing Variation records.
+    
+    Provides interface for viewing and managing product variations
+    (sizes, flavors, toppings) in the SQLAdmin admin panel.
+    """
     icon = "fa-solid fa-sliders"
 
     column_list = [

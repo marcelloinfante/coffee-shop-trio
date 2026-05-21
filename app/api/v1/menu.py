@@ -1,3 +1,8 @@
+"""Menu API endpoints.
+
+Provides routes for viewing the coffee shop menu with products and variations.
+"""
+
 from fastapi import APIRouter, Depends
 
 from sqlmodel.ext.asyncio.session import AsyncSession

@@ -1,3 +1,9 @@
+"""Authentication API endpoints.
+
+Provides routes for user authentication including login, registration,
+OAuth2 token generation, and Google OAuth integration.
+"""
+
 from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -51,5 +57,13 @@ async def login_google():
 
 @router.get("/google", response_model=UserSession)
 async def auth_google(code: str, session: AsyncSession = Depends(get_session)):
-    """Complete Google OAuth authentication flow and return user session"""
+    """Complete Google OAuth authentication flow and return user session.
+    
+    Args:
+        code: Authorization code received from Google OAuth redirect.
+        session: Database session for user operations.
+        
+    Returns:
+        UserSession: User information and access token.
+    """
     return await AuthGoogle.call(code, session)

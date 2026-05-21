@@ -1,9 +1,19 @@
+"""Admin panel view for Product model.
+
+Provides CRUD interface for managing products in the admin panel.
+"""
+
 from sqladmin import ModelView
 
 from app.models.product import Product
 
 
 class ProductAdmin(ModelView, model=Product):
+    """Admin view for managing Product records.
+    
+    Provides interface for viewing and managing menu products
+    in the SQLAdmin admin panel.
+    """
     icon = "fa-solid fa-coffee"
 
     column_list = [
