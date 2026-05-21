@@ -70,10 +70,13 @@ class GetCurrentUser:
             payload = decode_access_token(token)
             user_id: str = payload.get("sub")
 
-        except JWTError:
-            raise credentials_exception
+            if user_id is None:
+                raise credentials_exception
 
-        user = await session.get(User, UUID(user_id))
+            user = await session.get(User, UUID(user_id))
+
+        except (JWTError, ValueError, TypeError):
+            raise credentials_exception
 
         if user is None:
             raise credentials_exception
