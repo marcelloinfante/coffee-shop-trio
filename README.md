@@ -13,6 +13,21 @@ This project handles:
 
 The codebase is intentionally compact, but it does not feel like a toy project. The structure favors maintainability, testability, and predictable developer onboarding.
 
+## Live deployment
+
+There is also a deployed version of this API available for review:
+
+- Base URL: `https://api.trio-coffee-shop.com`
+- Swagger UI: `https://api.trio-coffee-shop.com/api/v1/docs`
+- ReDoc: `https://api.trio-coffee-shop.com/api/v1/redoc`
+- OpenAPI JSON: `https://api.trio-coffee-shop.com/api/v1/openapi.json`
+- Healthcheck: `https://api.trio-coffee-shop.com/healthcheck`
+- Admin: `https://api.trio-coffee-shop.com/admin`
+  - Manager user: `test@test.com`
+  - Manager password: `test123`
+
+The deployed environment already exposes the main application flows, including JWT authentication, Google OAuth login, menu browsing, order creation, order status management, and the SQLAdmin back office.
+
 ## Why this project stands out
 
 - Thin FastAPI routes keep HTTP concerns separate from business logic.
@@ -218,9 +233,9 @@ docker compose down
 ### Available local services
 
 - API: http://localhost:8000
+- Admin: http://localhost:8000/admin
 - Swagger UI: http://localhost:8000/api/v1/docs
 - ReDoc: http://localhost:8000/api/v1/redoc
-- Admin: http://localhost:8000/admin
 
 The Compose stack also includes Traefik for local HTTPS routing. If you want to use it, the service labels are already configured for host-based routes such as `api.coffeeshop.localhost`.
 
