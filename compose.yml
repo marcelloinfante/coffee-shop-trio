@@ -19,7 +19,7 @@ services:
           path: ./uv.lock
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.api.rule=Host(`api.starship.localhost`)"
+      - "traefik.http.routers.api.rule=Host(`api.coffeeshop.localhost`)"
       - "traefik.http.routers.api.entrypoints=websecure"
       - "traefik.http.routers.api.tls=true"
   db:
@@ -27,9 +27,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
-      - POSTGRES_DB=starship
-      - POSTGRES_USER=starship
-      - POSTGRES_PASSWORD=starship
+      - POSTGRES_DB=coffeeshop
+      - POSTGRES_USER=coffeeshop
+      - POSTGRES_PASSWORD=coffeeshop
   traefik:
     image: traefik
     security_opt:
@@ -68,7 +68,6 @@ services:
       # Observability
       - "--log.level=INFO"
       - "--accesslog=true"
-      - "--metrics.prometheus=true"
 
     # Traefik Dynamic configuration via Docker labels
     labels:
@@ -76,7 +75,7 @@ services:
       - "traefik.enable=true"
 
       # Dashboard router
-      - "traefik.http.routers.dashboard.rule=Host(`dashboard.docker.localhost`)"
+      - "traefik.http.routers.dashboard.rule=Host(`dashboard.coffeeshop.localhost`)"
       - "traefik.http.routers.dashboard.entrypoints=websecure"
       - "traefik.http.routers.dashboard.service=api@internal"
       - "traefik.http.routers.dashboard.tls=true"

@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("123456789")
     allow_origins: list[str] = ["*"]
     environment: EnvironmentEnum = EnvironmentEnum.DEVELOPMENT
-    database_url: str = "postgresql+asyncpg://starship:starship@db:5432/starship"
+    database_url: str = "postgresql+asyncpg://coffeeshop:coffeeshop@db:5432/coffeeshop"
     hash_algorithm: str = "HS256"
     admin_secret_key: SecretStr = SecretStr("11111111111111111111111111111111")
     access_token_expire_minutes: int = 360

@@ -169,7 +169,7 @@ For a cleaner local setup, you can define a `.env` file with overrides such as:
 ```env
 SECRET_KEY=change-me
 ADMIN_SECRET_KEY=change-me-too
-DATABASE_URL=postgresql+asyncpg://starship:starship@db:5432/starship
+DATABASE_URL=postgresql+asyncpg://coffeeshop:coffeeshop@db:5432/coffeeshop
 ALLOW_ORIGINS=["*"]
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
@@ -222,7 +222,7 @@ docker compose down
 - ReDoc: http://localhost:8000/api/v1/redoc
 - Healthcheck: http://localhost:8000/healthcheck
 
-The Compose stack also includes Traefik for local HTTPS routing. If you want to use it, the service labels are already configured for host-based routes such as `api.starship.localhost`.
+The Compose stack also includes Traefik for local HTTPS routing. If you want to use it, the service labels are already configured for host-based routes such as `api.coffeeshop.localhost`.
 
 ### Admin area
 
