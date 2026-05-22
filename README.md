@@ -220,50 +220,18 @@ docker compose down
 - API: http://localhost:8000
 - Swagger UI: http://localhost:8000/api/v1/docs
 - ReDoc: http://localhost:8000/api/v1/redoc
-- Healthcheck: http://localhost:8000/healthcheck
+- Admin: http://localhost:8000/admin
 
 The Compose stack also includes Traefik for local HTTPS routing. If you want to use it, the service labels are already configured for host-based routes such as `api.coffeeshop.localhost`.
 
 ### Admin area
 
-SQLAdmin is mounted on the main app and is useful for quick inspection of users, orders, products, variations, and join records.
+SQLAdmin is mounted on the main app and is useful for quick inspection of users, orders, products, variations, and join records. Only for Manager Users.
 
 If you run the seed script, it creates a manager user:
 
 - email: `test@test.com`
 - password: `test123`
-
-## Running without Docker
-
-Docker is the intended review path, but the project can also run locally.
-
-### Prerequisites
-
-- Python 3.13
-- PostgreSQL
-- uv
-
-### Local setup
-
-1. Sync dependencies:
-
-```bash
-uv sync
-```
-
-2. Export environment variables so `DATABASE_URL` points to your local PostgreSQL instance.
-
-3. Apply migrations:
-
-```bash
-uv run alembic upgrade head
-```
-
-4. Start the API:
-
-```bash
-uv run fastapi dev app/main.py --host 0.0.0.0 --port 8000
-```
 
 ## Database workflow
 
