@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
     await httpx_client.aclose()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(title="Coffee Shop API", version="1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

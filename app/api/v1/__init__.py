@@ -10,7 +10,7 @@ from app.api.v1 import user
 from app.api.v1 import menu
 from app.api.v1 import order
 
-app = FastAPI()
+app = FastAPI(title="Coffee Shop API", version="1.0")
 
 app.include_router(auth.router)
 app.include_router(user.router)
