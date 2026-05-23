@@ -8,6 +8,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import httpx
+from httpx_retries import Retry, RetryTransport
+
 from contextlib import asynccontextmanager
 
 from sqladmin import Admin
@@ -41,7 +43,11 @@ async def lifespan(app: FastAPI):
         None: Control during application runtime.
     """
     setup_logging()
-    httpx_client = httpx.AsyncClient()
+
+    retry = Retry(total=5, backoff_factor=0.5, status_forcelist=[500])
+    transport = RetryTransport(retry=retry)
+    httpx_client = httpx.AsyncClient(transport=transport)
+
     app.state.httpx_client = httpx_client
     v1.state.httpx_client = httpx_client
     yield
