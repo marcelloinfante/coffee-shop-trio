@@ -1,0 +1,6 @@
+[run]
+omit = 
+        tests/*
+        */__init__.py
+
+data_file = coverage/.coverage
